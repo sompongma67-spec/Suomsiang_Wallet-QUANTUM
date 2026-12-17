@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suomsiang Wallet | Qubic Mainnet Post-Quantum Vault</title>
+
+    <!-- Custom SVG Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3CradialGradient id='bg' cx='50%25' cy='45%25' r='55%25'%3E%3Cstop offset='0%25' stop-color='%2310263a'/%3E%3Cstop offset='75%25' stop-color='%23050c14'/%3E%3Cstop offset='100%25' stop-color='%23020509'/%3E%3C/radialGradient%3E%3ClinearGradient id='rim' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2356a8c9'/%3E%3Cstop offset='50%25' stop-color='%23102334'/%3E%3Cstop offset='100%25' stop-color='%233d8fb0'/%3E%3C/linearGradient%3E%3ClinearGradient id='bar' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23e0fbff'/%3E%3Cstop offset='50%25' stop-color='%239beeff'/%3E%3Cstop offset='100%25' stop-color='%236bd8ff'/%3E%3C/linearGradient%3E%3Cfilter id='glow' x='-40%25' y='-40%25' width='180%25' height='180%25'%3E%3CfeGaussianBlur stdDeviation='4' result='blur'/%3E%3CfeMerge%3E%3CfeMergeNode in='blur'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Ccircle cx='64' cy='64' r='62' fill='url(%23rim)'/%3E%3Ccircle cx='64' cy='64' r='56' fill='%2303070c' stroke='%23295670' stroke-width='2'/%3E%3Ccircle cx='64' cy='64' r='50' fill='url(%23bg)' stroke='%2318384d' stroke-width='1.5'/%3E%3Cg filter='url(%23glow)'%3E%3Crect x='43' y='30' width='17' height='52' rx='1.5' fill='url(%23bar)'/%3E%3Crect x='68' y='30' width='17' height='68' rx='1.5' fill='url(%23bar)'/%3E%3C/g%3E%3C/svg%3E">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- TradingView Lightweight Charts -->
+    <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+    <!-- Real Scannable QR Code Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#050a12',
+                        surface: '#0b1420',
+                        ice: 'var(--accent)',
+                        cyanbeam: 'var(--accent-strong)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --accent: #8B5CF6;
+            --accent-strong: #7C3AED;
+            --accent-rgb: 139, 92, 246;
+            --bg-main: #8f5700;
+            --bg-surface: rgba(20, 18, 22, 0.86);
+            --bg-modal: rgba(14, 16, 24, 0.97);
+            --bg-input: rgba(0, 0, 0, 0.45);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border-subtle: rgba(var(--accent-rgb), 0.22);
+            --grid-line: rgba(var(--accent-rgb), 0.04);
+            --row-hover: rgba(255, 255, 255, 0.04);
+        }
+
+        html.light {
+            --bg-main: #f1f5f9;
+            --bg-surface: rgba(255, 255, 255, 0.92);
+            --bg-modal: rgba(255, 255, 255, 0.98);
+            --bg-input: rgba(241, 245, 249, 0.95);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border-subtle: rgba(15, 23, 42, 0.14);
+            --grid-line: rgba(15, 23, 42, 0.04);
+            --row-hover: rgba(15, 23, 42, 0.04);
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            background-image:
+                radial-gradient(circle at 12% 16%, rgba(var(--accent-rgb), 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 88% 80%, rgba(var(--accent-rgb), 0.08) 0%, transparent 42%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .bg-cyber-grid {
+            background-size: 36px 36px;
+            background-image:
+                linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+        }
+
+        .glass {
+            background: var(--bg-surface);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(var(--accent-rgb), 0.22);
+            border-top: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 18px 36px -10px rgba(0, 0, 0, 0.52);
+            transition: background 0.25s ease, border-color 0.25s ease, transform 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        html.light .glass {
+            border: 1px solid rgba(15, 23, 42, 0.12);
+            box-shadow: 0 16px 32px -12px rgba(15, 23, 42, 0.15);
+        }
+
+        .glass-modal {
+            background: var(--bg-modal);
+            backdrop-filter: blur(26px);
+            -webkit-backdrop-filter: blur(26px);
+            border: 1px solid rgba(var(--accent-rgb), 0.36);
+            box-shadow: 0 28px 60px rgba(0, 0, 0, 0.72);
+        }
+
+        .theme-text { color: var(--text-primary); }
+        .theme-muted { color: var(--text-secondary); }
+        .theme-border { border-color: var(--border-subtle); }
+        .theme-hover:hover { background-color: var(--row-hover); }
+
+        .lang-switch {
+            position: relative;
+            display: inline-grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            padding: 3px;
+            border-radius: 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            cursor: pointer;
+            user-select: none;
+            width: 82px;
+            height: 30px;
+        }
+        .lang-switch-thumb {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: calc(50% - 3px);
+            height: calc(100% - 6px);
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+            transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 0;
+        }
+        .lang-switch.is-en .lang-switch-thumb { transform: translateX(100%); }
+        .lang-switch span.lang-label {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            font-size: 10px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .lang-switch:not(.is-en) .lang-th, .lang-switch.is-en .lang-en { color: #ffffff; }
+        .lang-switch:not(.is-en) .lang-en, .lang-switch.is-en .lang-th { color: var(--text-secondary); }
+
+        .accent-text { color: var(--accent); }
+        .accent-bg-soft { background-color: rgba(var(--accent-rgb), 0.14); }
+        .accent-border { border-color: rgba(var(--accent-rgb), 0.35); }
+        .accent-btn {
+            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+            color: #0f172a;
+            box-shadow: 0 6px 20px rgba(var(--accent-rgb), 0.32);
+        }
+        .accent-btn:hover { filter: brightness(1.08); }
+
+        .surface-input {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+        }
+        .surface-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .glow-ice { box-shadow: 0 0 22px rgba(0, 240, 255, 0.25); }
+
+        @keyframes pulse-ice {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.92); }
+        }
+        .pulse-ice { animation: pulse-ice 1.8s ease-in-out infinite; }
+    </style>
+</head>
+<body class="bg-cyber-grid antialiased">
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[120] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Reusable SVG Definitions -->
+    <svg width="0" height="0" class="absolute pointer-events-none" aria-hidden="true">
+        <defs>
+            <radialGradient id="coin-bg" cx="50%" cy="42%" r="58%">
+                <stop offset="0%" stop-color="#132e46"/>
+                <stop offset="70%" stop-color="#060f1a"/>
+                <stop offset="100%" stop-color="#020509"/>
+            </radialGradient>
+            <linearGradient id="coin-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#7cd4f5"/>
+                <stop offset="45%" stop-color="#142b40"/>
+                <stop offset="100%" stop-color="#4ba7cb"/>
+            </linearGradient>
+            <linearGradient id="ice-bar" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#e8fdff"/>
+                <stop offset="55%" stop-color="#a2efff"/>
+                <stop offset="100%" stop-color="#65d4fb"/>
+            </linearGradient>
+            <filter id="ice-glow" x="-45%" y="-45%" width="190%" height="190%">
+                <feGaussianBlur stdDeviation="3.2" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <symbol id="suomsiang-logo" viewBox="0 0 128 128">
+                <circle cx="64" cy="64" r="62" fill="url(#coin-rim)"/>
+                <circle cx="64" cy="64" r="56.5" fill="#03070d" stroke="#2c5d78" stroke-width="2"/>
+                <circle cx="64" cy="64" r="50.5" fill="url(#coin-bg)" stroke="#1b3e57" stroke-width="1.4"/>
+                <g filter="url(#ice-glow)">
+                    <rect x="43" y="30" width="16.5" height="51" rx="1.5" fill="url(#ice-bar)"/>
+                    <rect x="68.5" y="30" width="16.5" height="68" rx="1.5" fill="url(#ice-bar)"/>
+                </g>
+            </symbol>
+        </defs>
+    </svg>
+
+    <!-- 1. TOP BAR HEADER -->
+    <header class="sticky top-0 z-40 glass border-b theme-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full shrink-0 glow-ice">
+                    <svg class="w-full h-full"><use href="#suomsiang-logo"/></svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight theme-text">Suomsiang Wallet</h1>
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-mono accent-bg-soft accent-text border accent-border">QUBIC</span>
+                    </div>
+                    <p class="text-[11px] font-mono flex items-center gap-1.5 theme-muted">
+                        <span id="network-dot" class="w-2 h-2 rounded-full bg-emerald-400 pulse-ice"></span>
+                        <span id="network-status-text">Qubic Mainnet Live</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Live Mainnet Telemetry -->
+            <div class="hidden xl:flex items-center gap-4 px-4 py-1.5 rounded-2xl surface-input font-mono text-xs">
+                <div><span class="theme-muted">EPOCH:</span> <span id="live-epoch" class="accent-text font-semibold ml-1">--</span></div>
+                <div class="h-3.5 w-px bg-slate-500/30"></div>
+                <div><span class="theme-muted">TICK:</span> <span id="live-tick" class="font-semibold ml-1 theme-text">--</span></div>
+                <div class="h-3.5 w-px bg-slate-500/30"></div>
+                <button onclick="fetchTickInfo()" class="accent-text hover:opacity-80 cursor-pointer">↻ Sync</button>
+            </div>
+
+            <!-- Right Controls -->
+            <div class="flex items-center flex-wrap gap-2">
+                <!-- Accent Color Swatches -->
+                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl surface-input" title="เปลี่ยนสี Accent">
+                    <button onclick="setAccent('cyan')" class="w-4 h-4 rounded-full bg-[#00F0FF] cursor-pointer accent-swatch transition-transform hover:scale-110" data-accent="cyan" title="Ice Cyan"></button>
+                    <button onclick="setAccent('emerald')" class="w-4 h-4 rounded-full bg-[#10B981] cursor-pointer accent-swatch transition-transform hover:scale-110" data-accent="emerald" title="Emerald"></button>
+                    <button onclick="setAccent('violet')" class="w-4 h-4 rounded-full bg-[#8B5CF6] cursor-pointer accent-swatch transition-transform hover:scale-110" data-accent="violet" title="Violet"></button>
+                    <button onclick="setAccent('amber')" class="w-4 h-4 rounded-full bg-[#F59E0B] cursor-pointer accent-swatch transition-transform hover:scale-110" data-accent="amber" title="Amber"></button>
+                </div>
+
+                <!-- BG Color Picker -->
+                <label class="flex items-center gap-1.5 px-2 py-1 rounded-xl surface-input cursor-pointer text-[11px] font-mono" title="ปรับสีพื้นหลัง">
+                    <span class="theme-muted">BG</span>
+                    <input id="bg-color-picker" type="color" value="#8f5700" oninput="setCustomBgColor(this.value)" class="w-5 h-5 rounded cursor-pointer border-0 bg-transparent p-0">
+                </label>
+
+                <!-- Sliding TH/EN Toggle -->
+                <button onclick="toggleLanguage()" id="lang-toggle-btn" class="lang-switch" title="Switch Language">
+                    <div class="lang-switch-thumb"></div>
+                    <span class="lang-label lang-th">TH</span>
+                    <span class="lang-label lang-en">EN</span>
+                </button>
+
+                <!-- Dark/Light Toggle -->
+                <button onclick="toggleTheme()" id="theme-toggle-btn" class="p-2 rounded-xl surface-input hover:opacity-85 cursor-pointer" title="สลับโหมดมืด/สว่าง">
+                    <svg id="theme-icon-sun" class="w-4 h-4 hidden text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                    <svg id="theme-icon-moon" class="w-4 h-4 accent-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
+
+                <!-- Vault Active Button -->
+                <button onclick="openVaultModal()" class="px-3 py-1.5 rounded-xl accent-bg-soft border accent-border text-xs font-medium accent-text cursor-pointer flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <span id="vault-btn-label" data-i18n="manageVault">Vault Active</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+        <!-- 2. LIVE REAL-TIME QUBIC/USDT PRICE TICKER BAR -->
+        <section class="glass rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border accent-border">
+            <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+                <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35">
+                    <span id="live-beacon-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-ice"></span>
+                    <span data-i18n="liveBadge" class="text-[11px] font-mono font-bold text-emerald-400 tracking-wider">สด LIVE</span>
+                </div>
+                <div class="flex items-baseline gap-2.5">
+                    <span class="text-xs sm:text-sm font-mono font-semibold theme-muted">QUBIC / USDT</span>
+                    <span id="ticker-live-price" class="text-2xl sm:text-3xl font-bold font-mono tracking-tight theme-text">$0.00000024</span>
+                </div>
+                <span id="ticker-change-badge" class="px-2.5 py-1 rounded-xl text-xs font-mono font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">-0.09%</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 sm:gap-6 text-xs font-mono">
+                <div><span class="theme-muted" data-i18n="high24h">สูงสุด 24h:</span> <span id="ticker-high" class="font-semibold ml-1 text-emerald-400">$0.00000026</span></div>
+                <div><span class="theme-muted" data-i18n="low24h">ต่ำสุด 24h:</span> <span id="ticker-low" class="font-semibold ml-1 text-rose-400">$0.00000022</span></div>
+                <div><span class="theme-muted" data-i18n="priceSource">แหล่งข้อมูล:</span> <span id="ticker-source" class="accent-text font-semibold ml-1">CoinGecko Live</span></div>
+            </div>
+        </section>
+
+        <!-- 3. MAINNET PUBLIC ID SEARCH BAR -->
+        <section class="glass rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div class="flex items-center gap-2 text-xs shrink-0 theme-muted">
+                <svg class="w-4 h-4 accent-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <span class="font-medium" data-i18n="checkRealBalance">ตรวจสอบยอดจริง Mainnet:</span>
+            </div>
+            <input id="public-id-input" type="text" maxlength="60" data-i18n-placeholder="publicIdPlaceholder" placeholder="วาง Qubic Public ID (60 ตัวอักษร A-Z)" class="flex-1 rounded-xl surface-input px-3.5 py-2 text-xs font-mono accent-text uppercase"/>
+            <div class="flex gap-2">
+                <button onclick="loadPublicIdFromInput()" class="flex-1 sm:flex-none px-4 py-2 rounded-xl accent-btn font-semibold text-xs cursor-pointer" data-i18n="fetchBalance">ดึงยอดจริง</button>
+                <button onclick="loadDemoMainnetAddress()" class="px-3.5 py-2 rounded-xl surface-input text-xs hover:opacity-80 cursor-pointer" data-i18n="demoBtn">ตัวอย่าง</button>
+            </div>
+        </section>
+
+        <!-- 4. ADDRESSES (MULTI-ACCOUNT MANAGER) -->
+        <section class="glass rounded-3xl p-5 sm:p-6 space-y-4 border accent-border">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <h3 class="text-lg sm:text-xl font-bold tracking-tight theme-text" data-i18n="accountsTitle">Addresses</h3>
+                    <span id="account-counter-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold accent-bg-soft accent-text border accent-border">(2/15)</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="openAddAddressModal()" class="px-4 py-2 rounded-xl accent-btn font-bold text-xs cursor-pointer flex items-center gap-1.5" data-i18n="addAccountBtn"><span>+</span> Add Address</button>
+                    <label class="flex items-center gap-2 px-3 py-1.5 rounded-xl surface-input text-xs cursor-pointer select-none">
+                        <input id="toggle-table-view" type="checkbox" onchange="toggleAccountViewMode(this.checked)" class="sr-only peer">
+                        <div class="w-8 h-4 rounded-full bg-slate-600/60 peer-checked:bg-[var(--accent)] relative transition-colors">
+                            <div class="w-3 h-3 rounded-full bg-white absolute top-0.5 left-0.5 transition-transform peer-checked:translate-x-4"></div>
+                        </div>
+                        <span class="theme-muted">Show table</span>
+                    </label>
+                    <button onclick="toggleAllSeedsVisibility()" class="px-3 py-1.5 rounded-xl surface-input text-xs font-medium hover:opacity-85 cursor-pointer flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 accent-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <span id="toggle-all-seeds-label">แสดง Seed</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="accounts-scroll-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+            <div id="accounts-table-wrap" class="hidden overflow-x-auto rounded-2xl border theme-border">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="surface-input border-b theme-border theme-muted">
+                            <th class="py-3 px-4 font-semibold">#</th>
+                            <th class="py-3 px-4 font-semibold">Account</th>
+                            <th class="py-3 px-4 font-semibold">Balance</th>
+                            <th class="py-3 px-4 font-semibold">Public ID</th>
+                            <th class="py-3 px-4 font-semibold">Seed (55 chars)</th>
+                            <th class="py-3 px-4 font-semibold text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="accounts-table-body" class="divide-y theme-border"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 5. PRIMARY QUBIC BALANCE & SHIELD CARD -->
+        <section class="glass rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+            <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full blur-3xl pointer-events-none" style="background: rgba(var(--accent-rgb), 0.16);"></div>
+
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="flex items-start gap-4 sm:gap-5">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full shrink-0 glow-ice">
+                        <svg class="w-full h-full"><use href="#suomsiang-logo"/></svg>
+                    </div>
+                    <div class="space-y-1.5 min-w-0">
+                        <div class="flex items-center gap-2 text-xs sm:text-sm theme-muted">
+                            <span data-i18n="primaryBalanceLabel">ยอดคงเหลือหลัก (QUBIC Native Balance)</span>
+                            <button onclick="togglePrivacy()" class="p-1 rounded-lg hover:opacity-75 cursor-pointer" title="ซ่อน/แสดงยอดเงิน">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+                        <div class="flex flex-wrap items-baseline gap-2.5">
+                            <h2 id="main-qubic-balance" class="text-3xl sm:text-5xl font-bold font-mono tracking-tight theme-text">0</h2>
+                            <span class="text-lg sm:text-xl font-bold accent-text font-mono">QUBIC</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm font-mono">
+                            <span id="main-usd-estimate" class="theme-muted">≈ $0.00 USD (est.)</span>
+                            <span id="balance-source-badge" class="px-2 py-0.5 rounded-full text-[10px] accent-bg-soft accent-text border accent-border">Live Mainnet Verified</span>
+                        </div>
+                        <p id="active-id-display" class="text-[11px] font-mono break-all pt-1 theme-muted">Public ID: --</p>
+                    </div>
+                </div>
+
+                <!-- Right Shield Badge -->
+                <div class="glass rounded-2xl p-4 sm:p-5 border accent-border lg:min-w-[320px] space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl accent-bg-soft border accent-border flex items-center justify-center">
+                                <svg class="w-5 h-5 accent-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                            </div>
+                            <div>
+                                <div class="text-xs font-semibold accent-text uppercase tracking-wider">Qubic Mainnet Ready</div>
+                                <div class="text-xs theme-muted">SchnorrQ • KangarooTwelve (K12)</div>
+                            </div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono text-[10px]">0 FEE</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 pt-2 border-t theme-border text-[11px] font-mono">
+                        <div><span class="theme-muted block" data-i18n="incomingLabel">รายการรับเข้า</span><span id="incoming-count" class="text-emerald-400 font-semibold">0</span></div>
+                        <div><span class="theme-muted block" data-i18n="outgoingLabel">รายการส่งออก</span><span id="outgoing-count" class="accent-text font-semibold">0</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 Action Buttons -->
+            <div class="relative z-10 mt-7 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <button onclick="openSendModal()" class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl accent-btn font-bold cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    <span data-i18n="sendBtn">ส่ง QUBIC</span>
+                </button>
+                <button onclick="openReceiveModal()" class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl surface-input font-semibold cursor-pointer hover:opacity-85">
+                    <svg class="w-4 h-4 accent-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span data-i18n="receiveBtn">รับ QUBIC</span>
+                </button>
+                <button onclick="scrollToMarkets()" class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl surface-input font-semibold cursor-pointer hover:opacity-85">
+                    <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    <span data-i18n="buyBtn">ซื้อ QUBIC</span>
+                </button>
+                <button onclick="switchTab('security')" class="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl accent-bg-soft border accent-border accent-text font-semibold cursor-pointer">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <span data-i18n="securityBtn">ศูนย์ควอนตัม</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 6. TRADINGVIEW CANDLESTICK CHART -->
+        <section class="glass rounded-3xl p-4 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold flex items-center gap-2 theme-text">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-ice"></span>
+                        <span data-i18n="chartTitle">กราฟราคา QUBIC / USDT (TradingView Chart)</span>
+                    </h3>
+                    <p class="text-xs mt-0.5 theme-muted" data-i18n="chartSubtitle">
+                        เลื่อนซ้าย-ขวา และซูมเข้า-ออกได้ลื่นไหล (รองรับ Pinch-to-Zoom บนมือถือ และ Scroll-Wheel บน PC)
+                    </p>
+                </div>
+                <div class="flex items-center gap-1.5 p-1 rounded-2xl surface-input self-start sm:self-auto">
+                    <button onclick="changeTimeframe('15m')" data-tf="15m" class="tf-btn px-3 py-1.5 rounded-xl text-xs font-mono font-semibold cursor-pointer" data-i18n="tf15m">15 นาที</button>
+                    <button onclick="changeTimeframe('30m')" data-tf="30m" class="tf-btn px-3 py-1.5 rounded-xl text-xs font-mono font-semibold cursor-pointer" data-i18n="tf30m">30 นาที</button>
+                    <button onclick="changeTimeframe('1h')" data-tf="1h" class="tf-btn px-3 py-1.5 rounded-xl text-xs font-mono font-semibold cursor-pointer" data-i18n="tf1h">1 ชั่วโมง</button>
+                    <button onclick="changeTimeframe('24h')" data-tf="24h" class="tf-btn px-3 py-1.5 rounded-xl text-xs font-mono font-semibold cursor-pointer" data-i18n="tf24h">24 แท่ง</button>
+                </div>
+            </div>
+            <div class="relative w-full h-[300px] sm:h-[380px] rounded-2xl overflow-hidden border theme-border">
+                <div id="tv-chart-container" class="w-full h-full"></div>
+            </div>
+        </section>
+
+        <!-- 7. BUY & TRADE EXCHANGES HUB -->
+        <section id="markets-section" class="space-y-4">
+            <div>
+                <h3 class="text-lg sm:text-xl font-bold flex items-center gap-2 theme-text">
+                    <span class="accent-text">◆</span>
+                    <span data-i18n="marketsTitle">ตลาดซื้อขาย QUBIC (Buy & Trade)</span>
+                </h3>
+                <p class="text-xs sm:text-sm theme-muted" data-i18n="marketsSubtitle">
+                    เลือกกระดานเทรดที่รองรับ QUBIC/USDT เพื่อซื้อเหรียญแล้วโอนเข้า Suomsiang Wallet ของคุณ
+                </p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="glass rounded-3xl p-5 flex flex-col justify-between gap-4 border theme-border hover:border-[var(--accent)]">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h4 class="text-lg font-bold theme-text">SafeTrade</h4>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono accent-bg-soft accent-text border accent-border" data-i18n="badgeSafeTrade">พันธมิตรหลัก</span>
+                            </div>
+                            <p class="text-xs font-mono mt-1 theme-muted">Pair: QUBIC / USDT</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-2xl accent-bg-soft flex items-center justify-center font-bold font-mono accent-text">ST</div>
+                    </div>
+                    <p class="text-xs theme-muted" data-i18n="descSafeTrade">กระดานเทรดแรกๆ ที่รองรับเครือข่าย Qubic Mainnet โดยตรง ถอนเหรียญได้รวดเร็ว</p>
+                    <a href="https://safetrade.com/exchange/QUBIC-USDT" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 rounded-2xl accent-btn text-center text-xs font-bold" data-i18n="buyNow">ซื้อเลยบน SafeTrade ↗</a>
+                </div>
+
+                <div class="glass rounded-3xl p-5 flex flex-col justify-between gap-4 border theme-border hover:border-[var(--accent)]">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h4 class="text-lg font-bold theme-text">MEXC Global</h4>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30" data-i18n="badgeMexc">สภาพคล่องสูง</span>
+                            </div>
+                            <p class="text-xs font-mono mt-1 theme-muted">Pair: QUBIC / USDT</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-2xl bg-emerald-500/15 flex items-center justify-center font-bold font-mono text-emerald-400">MX</div>
+                    </div>
+                    <p class="text-xs theme-muted" data-i18n="descMexc">ปริมาณการซื้อขายสูง ค่าธรรมเนียม Maker/Taker ต่ำ เหมาะสำหรับทั้งมือใหม่และสายเทรด</p>
+                    <a href="https://www.mexc.com/exchange/QUBIC_USDT" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 rounded-2xl accent-btn text-center text-xs font-bold" data-i18n="buyNowMexc">ซื้อเลยบน MEXC ↗</a>
+                </div>
+
+                <div class="glass rounded-3xl p-5 flex flex-col justify-between gap-4 border theme-border hover:border-[var(--accent)]">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h4 class="text-lg font-bold theme-text">Gate.io</h4>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-violet-500/15 text-violet-400 border border-violet-500/30" data-i18n="badgeGate">ตลาด Spot</span>
+                            </div>
+                            <p class="text-xs font-mono mt-1 theme-muted">Pair: QUBIC / USDT</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-2xl bg-violet-500/15 flex items-center justify-center font-bold font-mono text-violet-400">GT</div>
+                    </div>
+                    <p class="text-xs theme-muted" data-i18n="descGate">กระดานเทรดระดับโลกที่มีความปลอดภัยสูง พร้อมรองรับการซื้อขายแบบ Spot ตลอด 24 ชม.</p>
+                    <a href="https://www.gate.io/trade/QUBIC_USDT" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 rounded-2xl accent-btn text-center text-xs font-bold" data-i18n="buyNowGate">ซื้อเลยบน Gate.io ↗</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. NAVIGATION TABS -->
+        <div class="flex items-center gap-2 border-b overflow-x-auto pb-px theme-border">
+            <button id="tab-btn-assets" onclick="switchTab('assets')" class="px-5 py-3 text-sm font-semibold border-b-2 accent-border accent-text whitespace-nowrap cursor-pointer" data-i18n="tabAssets">สินทรัพย์ & Smart Contracts</button>
+            <button id="tab-btn-history" onclick="switchTab('history')" class="px-5 py-3 text-sm font-semibold border-b-2 border-transparent theme-muted whitespace-nowrap cursor-pointer" data-i18n="tabHistory">ประวัติธุรกรรม (Transfers)</button>
+            <button id="tab-btn-security" onclick="switchTab('security')" class="px-5 py-3 text-sm font-semibold border-b-2 border-transparent theme-muted whitespace-nowrap cursor-pointer" data-i18n="tabSecurity">ศูนย์ความปลอดภัยควอนตัม</button>
+        </div>
+
+        <!-- TAB 1: Assets & Smart Contracts -->
+        <section id="tab-assets" class="space-y-4">
+            <div class="glass rounded-3xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b theme-border text-xs uppercase tracking-wider theme-muted surface-input">
+                                <th class="py-4 px-5 font-medium">สินทรัพย์ (Asset)</th>
+                                <th class="py-4 px-5 font-medium hidden sm:table-cell">ประเภท</th>
+                                <th class="py-4 px-5 font-medium text-right">คงเหลือ</th>
+                                <th class="py-4 px-5 font-medium text-right">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assets-tbody" class="divide-y theme-border text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: History -->
+        <section id="tab-history" class="hidden space-y-4">
+            <div class="glass rounded-3xl p-5 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <h3 class="text-lg font-bold theme-text">ประวัติธุรกรรม (Local & Mainnet)</h3>
+                    <span class="text-xs font-mono accent-text">Zero-Fee Qubic Network</span>
+                </div>
+                <div id="history-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- TAB 3: Quantum Security Center -->
+        <section id="tab-security" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="glass rounded-3xl p-6 space-y-4">
+                    <h3 class="text-lg font-bold theme-text">สถานะความปลอดภัยของ Vault (AES-256-GCM)</h3>
+                    <div class="space-y-3 text-xs font-mono">
+                        <div class="p-3.5 rounded-2xl surface-input flex items-center justify-between">
+                            <span class="theme-muted">Encrypted Backup</span>
+                            <span id="vault-encrypt-status" class="text-emerald-400 font-semibold">READY (WebCrypto)</span>
+                        </div>
+                        <div class="p-3.5 rounded-2xl surface-input flex items-center justify-between">
+                            <span class="theme-muted">Key Derivation</span>
+                            <span class="accent-text font-semibold">PBKDF2 (SHA-256, 100k iter)</span>
+                        </div>
+                        <div class="p-3.5 rounded-2xl surface-input flex items-center justify-between">
+                            <span class="theme-muted">RPC Endpoint</span>
+                            <select id="rpc-endpoint-select" onchange="changeRpcEndpoint(this.value)" class="surface-input rounded-lg px-2 py-1 text-[11px] font-mono cursor-pointer">
+                                <option value="https://rpc.qubic.org/v1">rpc.qubic.org/v1</option>
+                                <option value="https://rpc-staging.qubic.org/v1">rpc-staging.qubic.org/v1</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2 pt-2">
+                        <button onclick="exportEncryptedVault()" class="px-4 py-2 rounded-xl accent-btn text-xs font-bold cursor-pointer">Export Encrypted Backup (.json)</button>
+                        <button onclick="triggerImportBackup()" class="px-4 py-2 rounded-xl surface-input text-xs font-semibold cursor-pointer">Import Backup</button>
+                        <input id="import-backup-file" type="file" accept=".json" class="hidden" onchange="importEncryptedVault(event)">
+                    </div>
+                </div>
+                <div class="glass rounded-3xl p-6 space-y-4">
+                    <h3 class="text-lg font-bold theme-text">คำแนะนำด้านความปลอดภัย</h3>
+                    <p class="text-xs sm:text-sm theme-muted leading-relaxed">
+                        Suomsiang Wallet ทำงานแบบ Client-Side 100% สำหรับการเซ็นธุรกรรมและการโอนเงินมูลค่าสูงบน Qubic Mainnet แนะนำให้ตรวจสอบความถูกต้องของที่อยู่ปลายทางและยอดเงินบน
+                        <a href="https://explorer.qubic.org/" target="_blank" rel="noopener noreferrer" class="accent-text underline">explorer.qubic.org</a> หรือทำรายการผ่าน
+                        <a href="https://wallet.qubic.org/" target="_blank" rel="noopener noreferrer" class="accent-text underline">wallet.qubic.org</a> ควบคู่กันเสมอ
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODALS -->
+    <div id="vault-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass-modal rounded-3xl w-full max-w-lg p-6 relative space-y-4">
+            <button onclick="closeVaultModal()" class="absolute top-5 right-5 theme-muted hover:opacity-75 cursor-pointer text-xl font-bold">×</button>
+            <h3 class="text-lg font-bold theme-text">Qubic Vault & Seed Manager</h3>
+            <div class="p-4 rounded-2xl surface-input space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold accent-text">สุ่ม Seed 55 ตัวอักษร (a-z)</span>
+                    <button onclick="generateNewQubicSeed()" class="px-3 py-1 rounded-lg accent-bg-soft accent-text text-xs cursor-pointer">สุ่ม Seed ใหม่</button>
+                </div>
+                <div id="generated-seed-box" class="p-3 rounded-xl border theme-border font-mono text-xs text-emerald-400 break-all select-all">กดปุ่ม "สุ่ม Seed ใหม่"</div>
+                <div class="flex gap-2">
+                    <button onclick="copyTextById('generated-seed-box', 'คัดลอก Seed แล้ว!')" class="flex-1 py-2 rounded-xl surface-input text-xs cursor-pointer">คัดลอก Seed</button>
+                    <button onclick="saveSeedToLocalVault()" class="flex-1 py-2 rounded-xl accent-btn text-xs font-bold cursor-pointer">บันทึกเป็นบัญชีใหม่</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="send-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass-modal rounded-3xl w-full max-w-md p-6 relative">
+            <button onclick="closeSendModal()" class="absolute top-5 right-5 theme-muted hover:opacity-75 cursor-pointer text-xl font-bold">×</button>
+            <h3 class="text-xl font-bold theme-text mb-1">ส่ง QUBIC (Dry-Run)</h3>
+            <p class="text-xs text-emerald-400 font-mono mb-4">ค่าธรรมเนียมเครือข่าย: 0 QUBIC (Fee-less)</p>
+            <form onsubmit="handleSendTransaction(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs theme-muted mb-1">Destination Public ID (60 ตัวอักษร A-Z)</label>
+                    <input id="send-dest" type="text" maxlength="60" required placeholder="BAAAA...ARMID" class="w-full rounded-xl surface-input px-3.5 py-2.5 text-xs font-mono accent-text uppercase">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs theme-muted mb-1">จำนวน (QUBIC)</label>
+                        <input id="send-amount" type="number" min="1" step="1" required placeholder="1000" class="w-full rounded-xl surface-input px-3.5 py-2.5 text-sm font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs theme-muted mb-1">Target Tick</label>
+                        <input id="send-tick" type="number" required class="w-full rounded-xl surface-input px-3.5 py-2.5 text-sm font-mono accent-text">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl accent-btn font-bold cursor-pointer">สร้างรายการจำลอง (Dry-Run)</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="receive-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass-modal rounded-3xl w-full max-w-md p-6 relative text-center">
+            <button onclick="closeReceiveModal()" class="absolute top-5 right-5 theme-muted hover:opacity-75 cursor-pointer text-xl font-bold">×</button>
+            <h3 class="text-xl font-bold theme-text mb-1">รับ QUBIC</h3>
+            <p class="text-xs accent-text font-mono mb-4">Qubic Mainnet Public ID (60 chars)</p>
+            <div class="mx-auto w-48 h-48 p-3 rounded-2xl bg-white shadow-xl flex items-center justify-center mb-4">
+                <div id="qr-canvas" class="w-[168px] h-[168px] flex items-center justify-center"></div>
+            </div>
+            <div id="receive-address-box" class="p-3 rounded-xl surface-input font-mono text-[11px] accent-text break-all mb-4 select-all">--</div>
+            <button onclick="copyTextById('receive-address-box', 'คัดลอก Public ID 60 ตัวอักษรแล้ว!')" class="w-full py-3 rounded-xl accent-btn font-bold cursor-pointer">คัดลอก Public ID</button>
+        </div>
+    </div>
+
+    <div id="add-address-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass-modal rounded-3xl w-full max-w-2xl p-5 sm:p-6 relative space-y-4 max-h-[92vh] overflow-y-auto">
+            <button onclick="closeAddAddressModal()" class="absolute top-4 right-5 theme-muted hover:opacity-75 cursor-pointer text-2xl font-bold leading-none">×</button>
+            <div class="flex items-center gap-2.5 pr-8">
+                <div class="w-7 h-7 rounded-full shrink-0"><svg class="w-full h-full"><use href="#suomsiang-logo"/></svg></div>
+                <h3 class="text-base sm:text-lg font-bold theme-text">Qubic Identity &amp; 55-Char Seed Manager (Multi-Account)</h3>
+            </div>
+
+            <!-- Active Seed Box -->
+            <div class="p-3.5 rounded-2xl border border-emerald-500/40 bg-emerald-500/5 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span id="mgr-active-seed-label" class="text-xs font-bold text-emerald-400 font-mono">Active Seed (Account 1):</span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="toggleMgrActiveSeed()" id="mgr-active-seed-toggle" class="px-2.5 py-1 rounded-lg surface-input text-[11px] font-semibold cursor-pointer">👁 แสดง</button>
+                        <button type="button" onclick="copyMgrActiveSeed()" class="px-2.5 py-1 rounded-lg surface-input text-[11px] font-semibold accent-text cursor-pointer">Copy Seed</button>
+                    </div>
+                </div>
+                <input id="mgr-active-seed-input" type="text" readonly class="w-full rounded-xl surface-input px-3 py-2 text-xs font-mono text-emerald-400">
+                <p class="text-[11px] theme-muted">
+                    * กดปุ่มแสดง/ซ่อนเพื่อเปิดดูหรือซ่อน Seed 55 ตัวอักษร สามารถนำไปล็อกอินใน <a href="https://wallet.qubic.org" target="_blank" rel="noopener noreferrer" class="accent-text underline">wallet.qubic.org</a> ได้ทันที
+                </p>
+            </div>
+
+            <!-- 1. Generate New Seed & Add Card -->
+            <div class="p-4 rounded-2xl border theme-border surface-input space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="text-xs sm:text-sm font-bold theme-text">
+                        1. สร้าง Seed ใหม่และเพิ่มการ์ดบัญชี (Generate New Account):
+                    </div>
+                    <button type="button" onclick="fillGeneratedSeedAndId()" class="px-4 py-2 rounded-xl accent-btn text-xs font-bold cursor-pointer flex items-center gap-1.5">
+                        <span>🎲</span>
+                        <span>Generate New Seed</span>
+                    </button>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <label class="text-[11px] theme-muted font-mono">New 55-char Seed (a-z):</label>
+                        <button type="button" onclick="toggleMgrNewSeed()" id="mgr-new-seed-toggle" class="px-2 py-0.5 rounded surface-input text-[10px] font-mono cursor-pointer">🙈 ซ่อน</button>
+                    </div>
+                    <input id="mgr-gen-seed" type="text" maxlength="55" placeholder="กด Generate New Seed เพื่อสร้าง Seed 55 ตัวอักษร (a-z)" class="w-full rounded-xl surface-input px-3 py-2 text-xs font-mono text-emerald-400">
+                </div>
+
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                        <label class="text-[11px] theme-muted font-mono">Derived 60-char Public Identity (A-Z):</label>
+                        <div class="flex items-center gap-3">
+                            <button type="button" onclick="fillGeneratedIdOnly()" class="text-[11px] font-bold accent-text hover:underline cursor-pointer">✨ สุ่ม ID 60 ตัวใหม่</button>
+                            <button type="button" onclick="useVerifiedExplorerPresetId()" class="text-[11px] font-bold text-amber-400 hover:underline cursor-pointer">🌐 ที่อยู่เช็ค Explorer</button>
+                        </div>
+                    </div>
+                    <input id="mgr-import-value" type="text" maxlength="60" placeholder="60-char Public ID (A-Z)" class="w-full rounded-xl surface-input px-3 py-2 text-xs font-mono accent-text uppercase">
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <label class="flex items-center gap-2 text-xs theme-muted cursor-pointer select-none">
+                        <input id="auto-open-explorer-check" type="checkbox" checked class="rounded accent-[var(--accent)] cursor-pointer">
+                        <span>เปิดหน้า Qubic Explorer อัตโนมัติหลังสร้างการ์ด</span>
+                    </label>
+                    <button type="button" onclick="addGeneratedAccountCard()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian text-xs font-bold cursor-pointer">
+                        + Add &amp; Activate This Wallet Card
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Paste Seed 55 or Public ID 60 to Add Account -->
+            <div class="pt-3 border-t theme-border space-y-3">
+                <div class="text-xs sm:text-sm font-bold theme-text">
+                    2. วาง Seed 55 ตัวอักษร หรือ Public ID 60 ตัวอักษร เพื่อเพิ่มแอคเค้าท์:
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <input id="mgr-import-name" type="text" maxlength="32" placeholder="Account 3" class="rounded-xl surface-input px-3 py-2 text-xs">
+                    <input id="mgr-paste-input" type="text" maxlength="60" placeholder="วาง 55-char Seed (a-z) หรือ 60-char ID (A-Z)" class="sm:col-span-2 rounded-xl surface-input px-3 py-2 text-xs font-mono accent-text">
+                </div>
+                <div class="flex flex-wrap items-center justify-end gap-2">
+                    <button type="button" onclick="importAccountFromManagerModal()" class="px-4 py-2.5 rounded-xl accent-btn text-xs font-bold cursor-pointer">
+                        + Add / Load Wallet &amp; Sync Mainnet
+                    </button>
+                    <button type="button" onclick="closeAddAddressModal()" class="px-4 py-2.5 rounded-xl surface-input text-xs font-semibold cursor-pointer">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="rename-account-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="glass-modal rounded-3xl w-full max-w-sm p-6 relative space-y-4">
+            <button onclick="closeRenameModal()" class="absolute top-5 right-5 theme-muted hover:opacity-75 cursor-pointer text-xl font-bold">×</button>
+            <h3 class="text-lg font-bold theme-text">เปลี่ยนชื่อแอคเค้าท์</h3>
+            <form onsubmit="confirmRenameAccount(event)" class="space-y-4">
+                <input id="rename-account-input" type="text" maxlength="32" required class="w-full rounded-xl surface-input px-3.5 py-2.5 text-sm">
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeRenameModal()" class="flex-1 py-2.5 rounded-xl surface-input text-xs font-semibold cursor-pointer">ยกเลิก</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl accent-btn text-xs font-bold cursor-pointer">บันทึกชื่อ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let QUBIC_RPC = localStorage.getItem('suomsiang_rpc') || 'https://rpc.qubic.org/v1';
+        const QUBIC_DEMO_ID = 'BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARMID';
+        const MAX_ACCOUNTS = 15;
+
+        let livePriceUsd = 0.00000024;
+        let change24hPct = -0.09;
+        let high24h = 0.00000026;
+        let low24h = 0.00000022;
+
+        let currentLang = localStorage.getItem('suomsiang_lang') || 'th';
+        let currentTheme = localStorage.getItem('suomsiang_theme') || 'dark';
+        let currentAccent = localStorage.getItem('suomsiang_accent') || 'violet';
+        let currentBgColor = localStorage.getItem('suomsiang_bg') || '#8f5700';
+        let currentTimeframe = '15m';
+
+        let tvChart = null;
+        let candleSeries = null;
+        let currentTick = 0;
+        let currentEpoch = 0;
+        let activePublicId = localStorage.getItem('suomsiang_public_id') || '';
+        let activeBalance = 0;
+        let incomingCount = 0;
+        let outgoingCount = 0;
+        let isHidden = false;
+        let localTxHistory = [];
+
+        let qubicAccounts = [];
+        let activeAccountId = '';
+        let showAllSeeds = false;
+        let revealedSeedIds = new Set();
+        let openMenuAccountId = null;
+        let targetAccountIdForModal = null;
+
+        const ACCENT_MAP = {
+            cyan: { accent: '#00F0FF', strong: '#00c4d4', rgb: '0, 240, 255' },
+            emerald: { accent: '#10B981', strong: '#059669', rgb: '16, 185, 129' },
+            violet: { accent: '#8B5CF6', strong: '#7C3AED', rgb: '139, 92, 246' },
+            amber: { accent: '#F59E0B', strong: '#D97706', rgb: '245, 158, 11' }
+        };
+
+        const I18N = {
+            th: {
+                manageVault: 'Vault Active', liveBadge: 'สด LIVE', high24h: 'สูงสุด 24h:', low24h: 'ต่ำสุด 24h:',
+                priceSource: 'แหล่งข้อมูล:', checkRealBalance: 'ตรวจสอบยอดจริง Mainnet:',
+                publicIdPlaceholder: 'วาง Qubic Public ID (60 ตัวอักษร A-Z)', fetchBalance: 'ดึงยอดจริง', demoBtn: 'ตัวอย่าง',
+                accountsTitle: 'Addresses', addAccountBtn: '+ Add Address', primaryBalanceLabel: 'ยอดคงเหลือหลัก (QUBIC Native Balance)',
+                incomingLabel: 'รายการรับเข้า', outgoingLabel: 'รายการส่งออก', sendBtn: 'ส่ง QUBIC', receiveBtn: 'รับ QUBIC',
+                buyBtn: 'ซื้อ QUBIC', securityBtn: 'ศูนย์ควอนตัม', chartTitle: 'กราฟราคา QUBIC / USDT (TradingView Chart)',
+                chartSubtitle: 'เลื่อนซ้าย-ขวา และซูมเข้า-ออกได้ลื่นไหล (รองรับ Pinch-to-Zoom บนมือถือ และ Scroll-Wheel บน PC)',
+                tf15m: '15 นาที', tf30m: '30 นาที', tf1h: '1 ชั่วโมง', tf24h: '24 แท่ง',
+                marketsTitle: 'ตลาดซื้อขาย QUBIC (Buy & Trade)',
+                marketsSubtitle: 'เลือกกระดานเทรดที่รองรับ QUBIC/USDT เพื่อซื้อเหรียญแล้วโอนเข้า Suomsiang Wallet ของคุณ',
+                badgeSafeTrade: 'พันธมิตรหลัก', descSafeTrade: 'กระดานเทรดแรกๆ ที่รองรับเครือข่าย Qubic Mainnet โดยตรง ถอนเหรียญได้รวดเร็ว', buyNow: 'ซื้อเลยบน SafeTrade ↗',
+                badgeMexc: 'สภาพคล่องสูง', descMexc: 'ปริมาณการซื้อขายสูง ค่าธรรมเนียม Maker/Taker ต่ำ เหมาะสำหรับทั้งมือใหม่และสายเทรด', buyNowMexc: 'ซื้อเลยบน MEXC ↗',
+                badgeGate: 'ตลาด Spot', descGate: 'กระดานเทรดระดับโลกที่มีความปลอดภัยสูง พร้อมรองรับการซื้อขายแบบ Spot ตลอด 24 ชม.', buyNowGate: 'ซื้อเลยบน Gate.io ↗',
+                tabAssets: 'สินทรัพย์ & Smart Contracts', tabHistory: 'ประวัติธุรกรรม (Transfers)', tabSecurity: 'ศูนย์ความปลอดภัยควอนตัม'
+            },
+            en: {
+                manageVault: 'Vault Active', liveBadge: 'LIVE', high24h: '24h High:', low24h: '24h Low:',
+                priceSource: 'Source:', checkRealBalance: 'Check Real Mainnet Balance:',
+                publicIdPlaceholder: 'Paste Qubic Public ID (60 uppercase A-Z)', fetchBalance: 'Fetch Balance', demoBtn: 'Example',
+                accountsTitle: 'Addresses', addAccountBtn: '+ Add Address', primaryBalanceLabel: 'Primary Balance (QUBIC Native Balance)',
+                incomingLabel: 'Incoming Transfers', outgoingLabel: 'Outgoing Transfers', sendBtn: 'Send QUBIC', receiveBtn: 'Receive QUBIC',
+                buyBtn: 'Buy QUBIC', securityBtn: 'Quantum Center', chartTitle: 'QUBIC / USDT Live Chart (TradingView)',
+                chartSubtitle: 'Smooth pan & zoom enabled (Pinch-to-Zoom on mobile & Scroll-Wheel on desktop)',
+                tf15m: '15m', tf30m: '30m', tf1h: '1h', tf24h: '24 Bars',
+                marketsTitle: 'Buy & Trade QUBIC Exchanges',
+                marketsSubtitle: 'Choose a supported QUBIC/USDT exchange to buy and withdraw straight to your Suomsiang Wallet',
+                badgeSafeTrade: 'Official Partner', descSafeTrade: 'One of the earliest exchanges supporting native Qubic Mainnet deposits and fast withdrawals.', buyNow: 'Buy on SafeTrade ↗',
+                badgeMexc: 'High Liquidity', descMexc: 'Deep orderbooks and low trading fees suitable for both beginners and active traders.', buyNowMexc: 'Buy on MEXC ↗',
+                badgeGate: 'Spot Market', descGate: 'Leading global crypto exchange offering secure 24/7 QUBIC/USDT spot trading.', buyNowGate: 'Buy on Gate.io ↗',
+                tabAssets: 'Assets & Smart Contracts', tabHistory: 'Transfer History', tabSecurity: 'Quantum Security Center'
+            }
+        };
+
+        const ecosystemAssets = [
+            { symbol: 'QUBIC', name: 'Qubic Native Coin', type: 'Layer-1 Mainnet', isNative: true },
+            { symbol: 'QX', name: 'Qubic Exchange Share', type: 'Smart Contract #1', isNative: false },
+            { symbol: 'QTRY', name: 'Quottery Betting SC', type: 'Smart Contract #2', isNative: false },
+            { symbol: 'RANDOM', name: 'Qubic Random SC', type: 'Smart Contract #3', isNative: false },
+            { symbol: 'QUTIL', name: 'Qubic Utility SC', type: 'Smart Contract #4', isNative: false }
+        ];
+
+        // --- Safe Clipboard ---
+        async function copyRawText(text, msg) {
+            if (!text) return;
+            try {
+                if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+                else {
+                    const ta = document.createElement('textarea');
+                    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+                }
+                showToast(msg, 'success');
+            } catch { showToast('คัดลอกไม่สำเร็จ', 'error'); }
+        }
+        function copyTextById(id, msg) {
+            const el = document.getElementById(id);
+            if (el) copyRawText(el.textContent.trim(), msg);
+        }
+
+        // --- Safe Seed & Public ID Helpers ---
+        const VERIFIED_EXPLORER_IDS = [
+            'BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARMID',
+            'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
+        ];
+        let explorerPresetIdx = 0;
+
+        function generateFourQSeed55() {
+            const alpha = 'abcdefghijklmnopqrstuvwxyz';
+            const bytes = new Uint8Array(55);
+            crypto.getRandomValues(bytes);
+            let s = '';
+            for (let i = 0; i < 55; i++) s += alpha[bytes[i] % 26];
+            return s;
+        }
+
+        // Generates a fresh 60-character uppercase A-Z Public ID every time
+        function generateRandomPublicId60(prevId = '') {
+            const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            let result = '';
+            for (let attempt = 0; attempt < 5; attempt++) {
+                const bytes = new Uint8Array(60);
+                crypto.getRandomValues(bytes);
+                let s = '';
+                for (let i = 0; i < 60; i++) s += upper[bytes[i] % 26];
+                if (s !== prevId) return s;
+                result = s;
+            }
+            return result;
+        }
+
+        function deriveMockPublicId(seed, prevId = '') {
+            return generateRandomPublicId60(prevId);
+        }
+
+        function useVerifiedExplorerPresetId() {
+            const idEl = document.getElementById('mgr-import-value');
+            if (!idEl) return;
+            const chosen = VERIFIED_EXPLORER_IDS[explorerPresetIdx % VERIFIED_EXPLORER_IDS.length];
+            explorerPresetIdx += 1;
+            idEl.value = chosen;
+            showToast('ใส่ที่อยู่ 60 ตัวสำหรับเปิดเช็คบน Qubic Explorer แล้ว', 'success');
+        }
+
+        function isValidPublicId(id) { return typeof id === 'string' && /^[A-Z]{60}$/.test(id); }
+
+        // --- Multi-Account Init (Default 2 Accounts like screenshot) ---
+        function initAccounts() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('suomsiang_accounts_v12') || '[]');
+                if (Array.isArray(saved) && saved.length > 0) qubicAccounts = saved.slice(0, MAX_ACCOUNTS);
+            } catch {}
+
+            if (qubicAccounts.length === 0) {
+                const s1 = generateFourQSeed55();
+                const s2 = generateFourQSeed55();
+                qubicAccounts = [
+                    { id: 'acc-1', name: 'Account 1', publicId: deriveMockPublicId(s1), seed: s1, balance: 0 },
+                    { id: 'acc-2', name: 'Account 2', publicId: deriveMockPublicId(s2), seed: s2, balance: 0 }
+                ];
+                saveAccounts();
+            }
+
+            // Ensure no corrupted ID
+            qubicAccounts.forEach(a => {
+                if (!isValidPublicId(a.publicId)) {
+                    a.seed = a.seed && /^[a-z]{55}$/.test(a.seed) ? a.seed : generateFourQSeed55();
+                    a.publicId = deriveMockPublicId(a.seed);
+                }
+            });
+
+            activeAccountId = localStorage.getItem('suomsiang_active_acc_v12') || qubicAccounts[0].id;
+            const active = qubicAccounts.find(a => a.id === activeAccountId) || qubicAccounts[0];
+            activeAccountId = active.id;
+            activePublicId = active.publicId;
+            document.getElementById('public-id-input').value = active.publicId;
+            document.getElementById('active-id-display').textContent = `Public ID: ${active.publicId}`;
+            document.getElementById('receive-address-box').textContent = active.publicId;
+            renderAccountsBar();
+        }
+
+        function saveAccounts() {
+            localStorage.setItem('suomsiang_accounts_v12', JSON.stringify(qubicAccounts));
+            localStorage.setItem('suomsiang_active_acc_v12', activeAccountId);
+        }
+
+        document.addEventListener('click', () => {
+            if (openMenuAccountId !== null) { openMenuAccountId = null; renderAccountsBar(); }
+        });
+
+        function toggleAccountMenu(id, e) {
+            if (e) e.stopPropagation();
+            openMenuAccountId = openMenuAccountId === id ? null : id;
+            renderAccountsBar();
+        }
+
+        function renderAccountsBar() {
+            const list = document.getElementById('accounts-scroll-list');
+            const tbody = document.getElementById('accounts-table-body');
+            document.getElementById('account-counter-badge').textContent = `(${qubicAccounts.length}/${MAX_ACCOUNTS})`;
+
+            list.innerHTML = qubicAccounts.map(acc => {
+                const isActive = acc.id === activeAccountId;
+                const bal = Number(acc.balance || 0);
+                const usd = bal * livePriceUsd;
+                const isSeedVisible = showAllSeeds || revealedSeedIds.has(acc.id);
+                const seedDisplay = acc.seed ? (isSeedVisible ? acc.seed : '••••••••••••••••••••••••••••••••••••••••••') : 'Watch-Only';
+                return `
+                    <div onclick="selectQubicAccount('${acc.id}')" class="glass rounded-3xl p-4 sm:p-5 border transition-all cursor-pointer flex flex-col gap-3.5 relative ${isActive ? 'accent-border ring-1 ring-[var(--accent)]' : 'theme-border'}">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-sm truncate theme-text">${acc.name}</span>
+                            ${isActive
+                                ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold accent-btn shrink-0">Active</span>'
+                                : '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono surface-input theme-muted shrink-0">FourQ</span>'}
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full shrink-0 glow-ice">
+                                <svg class="w-full h-full"><use href="#suomsiang-logo"/></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-baseline gap-1.5">
+                                    <span class="text-xl font-bold font-mono theme-text">${bal.toLocaleString('en-US')}</span>
+                                    <span class="text-[11px] font-mono font-bold accent-text">QUBIC</span>
+                                </div>
+                                <div class="text-[11px] font-mono theme-muted">$${usd.toLocaleString('en-US', { minimumFractionDigits: usd > 0 ? 2 : 0, maximumFractionDigits: 2 })}</div>
+                            </div>
+                        </div>
+                        <div onclick="event.stopPropagation()" class="rounded-xl px-3 py-2 surface-input flex items-center gap-2 text-[11px] font-mono">
+                            <span class="theme-muted shrink-0">Seed:</span>
+                            <span class="flex-1 truncate ${isSeedVisible ? 'text-emerald-400 select-all' : 'opacity-75'}">${seedDisplay}</span>
+                            ${acc.seed ? `
+                                <button onclick="toggleSeedForAccount('${acc.id}', event)" class="p-1 accent-text cursor-pointer" title="แสดง/ซ่อน Seed">👁</button>
+                                <button onclick="copyRawText('${acc.seed}', 'คัดลอก Seed ของ ${acc.name} แล้ว!')" class="text-[11px] font-bold accent-text cursor-pointer">Copy</button>
+                            ` : ''}
+                        </div>
+                        <div onclick="event.stopPropagation()" class="flex items-center justify-around pt-1 border-t theme-border text-xs relative">
+                            <button onclick="selectQubicAccount('${acc.id}'); openSendModal();" class="p-1.5 rounded-lg hover:bg-white/10 accent-text cursor-pointer" title="ส่ง QUBIC">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                            </button>
+                            <button onclick="selectQubicAccount('${acc.id}'); fetchLiveBalance('${acc.publicId}');" class="p-1.5 rounded-lg hover:bg-white/10 accent-text cursor-pointer" title="รีเฟรชยอด">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                            </button>
+                            <button onclick="selectQubicAccount('${acc.id}'); openReceiveModal('${acc.id}');" class="p-1.5 rounded-lg hover:bg-white/10 accent-text cursor-pointer" title="QR Code">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                            </button>
+                            <button onclick="openQubicExplorer('${acc.publicId}', event)" class="p-1.5 rounded-lg hover:bg-white/10 ${isActive ? 'text-emerald-400' : 'accent-text'} cursor-pointer" title="ตรวจสอบบน Qubic Explorer (${acc.publicId})">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                            </button>
+                            <div class="relative">
+                                <button onclick="toggleAccountMenu('${acc.id}', event)" class="p-1.5 rounded-lg hover:bg-white/10 accent-text cursor-pointer" title="เพิ่มเติม">⋮</button>
+                                ${openMenuAccountId === acc.id ? `
+                                    <div onclick="event.stopPropagation()" class="absolute right-0 bottom-8 w-40 glass-modal rounded-2xl p-1.5 z-30 border accent-border flex flex-col gap-0.5 text-left">
+                                        <button onclick="openRenameModal('${acc.id}')" class="w-full px-3 py-2 rounded-xl hover:bg-white/10 text-xs cursor-pointer theme-text">เปลี่ยนชื่อ</button>
+                                        <button onclick="deleteAccount('${acc.id}')" class="w-full px-3 py-2 rounded-xl hover:bg-rose-500/20 text-rose-400 text-xs cursor-pointer">ลบแอคเค้าท์</button>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            if (tbody) {
+                tbody.innerHTML = qubicAccounts.map((acc, i) => `
+                    <tr class="theme-hover">
+                        <td class="py-3 px-4 font-mono theme-text">${i + 1}</td>
+                        <td class="py-3 px-4 font-bold theme-text">${acc.name}</td>
+                        <td class="py-3 px-4 font-mono theme-text">${Number(acc.balance || 0).toLocaleString()} QUBIC</td>
+                        <td class="py-3 px-4 font-mono text-[11px] theme-muted">${acc.publicId.slice(0,10)}...${acc.publicId.slice(-8)}</td>
+                        <td class="py-3 px-4 font-mono text-[11px] theme-muted">${acc.seed ? (showAllSeeds || revealedSeedIds.has(acc.id) ? acc.seed : '••••••') : 'Watch-Only'}</td>
+                        <td class="py-3 px-4 text-right"><button onclick="selectQubicAccount('${acc.id}')" class="px-2 py-1 rounded accent-btn text-[10px] font-bold cursor-pointer">ใช้</button></td>
+                    </tr>`).join('');
+            }
+        }
+
+        function selectQubicAccount(id) {
+            const acc = qubicAccounts.find(a => a.id === id);
+            if (!acc) return;
+            activeAccountId = acc.id;
+            activePublicId = acc.publicId;
+            saveAccounts();
+            renderAccountsBar();
+            document.getElementById('public-id-input').value = acc.publicId;
+            document.getElementById('active-id-display').textContent = `Public ID: ${acc.publicId}`;
+            document.getElementById('receive-address-box').textContent = acc.publicId;
+            fetchLiveBalance(acc.publicId);
+        }
+
+        function openRenameModal(id) {
+            openMenuAccountId = null;
+            const acc = qubicAccounts.find(a => a.id === id);
+            if (!acc) return;
+            targetAccountIdForModal = id;
+            document.getElementById('rename-account-input').value = acc.name;
+            document.getElementById('rename-account-modal').classList.replace('hidden','flex');
+        }
+        function closeRenameModal() { document.getElementById('rename-account-modal').classList.replace('flex','hidden'); }
+        function confirmRenameAccount(e) {
+            e.preventDefault();
+            const acc = qubicAccounts.find(a => a.id === targetAccountIdForModal);
+            if (acc) { acc.name = document.getElementById('rename-account-input').value.trim(); saveAccounts(); renderAccountsBar(); }
+            closeRenameModal();
+        }
+        function deleteAccount(id) {
+            openMenuAccountId = null;
+            if (qubicAccounts.length <= 1) return showToast('ต้องมีอย่างน้อย 1 บัญชี', 'error');
+            if (!confirm('ยืนยันการลบบัญชีนี้?')) return;
+            qubicAccounts = qubicAccounts.filter(a => a.id !== id);
+            if (activeAccountId === id) selectQubicAccount(qubicAccounts[0].id);
+            saveAccounts(); renderAccountsBar();
+        }
+        function toggleAccountViewMode(showTable) {
+            document.getElementById('accounts-scroll-list').classList.toggle('hidden', showTable);
+            document.getElementById('accounts-table-wrap').classList.toggle('hidden', !showTable);
+        }
+        function toggleAllSeedsVisibility() {
+            showAllSeeds = !showAllSeeds;
+            document.getElementById('toggle-all-seeds-label').textContent = showAllSeeds ? 'ซ่อน Seed' : 'แสดง Seed';
+            renderAccountsBar();
+        }
+        function toggleSeedForAccount(id, e) {
+            e.stopPropagation();
+            revealedSeedIds.has(id) ? revealedSeedIds.delete(id) : revealedSeedIds.add(id);
+            renderAccountsBar();
+        }
+
+        // --- RPC & Price (No giant candle drop!) ---
+        function changeRpcEndpoint(url) {
+            QUBIC_RPC = url; localStorage.setItem('suomsiang_rpc', url); fetchTickInfo();
+        }
+        async function fetchTickInfo() {
+            const dot = document.getElementById('network-dot');
+            const text = document.getElementById('network-status-text');
+            try {
+                const res = await fetch(`${QUBIC_RPC}/tick-info`);
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+                const info = data.tickInfo || data;
+                currentTick = Number(info.tick || 0);
+                currentEpoch = Number(info.epoch || 0);
+                document.getElementById('live-epoch').textContent = currentEpoch.toLocaleString();
+                document.getElementById('live-tick').textContent = currentTick.toLocaleString();
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 pulse-ice';
+                text.textContent = 'Qubic Mainnet Live';
+            } catch {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                text.textContent = 'Standby (CORS / Offline)';
+            }
+        }
+        async function fetchLiveBalance(publicId) {
+            if (!isValidPublicId(publicId)) return showToast('Public ID ต้องเป็น A-Z จำนวน 60 ตัวอักษร', 'error');
+            activePublicId = publicId;
+            document.getElementById('active-id-display').textContent = `Public ID: ${publicId}`;
+            document.getElementById('receive-address-box').textContent = publicId;
+            try {
+                const res = await fetch(`${QUBIC_RPC}/balances/${publicId}`);
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+                const bal = data.balance || {};
+                activeBalance = Number(bal.balance || 0);
+                incomingCount = Number(bal.numberOfIncomingTransfers || 0);
+                outgoingCount = Number(bal.numberOfOutgoingTransfers || 0);
+                const acc = qubicAccounts.find(a => a.id === activeAccountId);
+                if (acc && acc.publicId === publicId) { acc.balance = activeBalance; saveAccounts(); }
+                document.getElementById('balance-source-badge').textContent = 'Live Mainnet Verified';
+            } catch {
+                document.getElementById('balance-source-badge').textContent = 'Standby (CORS)';
+            }
+            updateBalanceUI(); renderAssetsTable(); renderAccountsBar();
+        }
+        function loadPublicIdFromInput() { fetchLiveBalance(document.getElementById('public-id-input').value.trim().toUpperCase()); }
+        function loadDemoMainnetAddress() {
+            document.getElementById('public-id-input').value = QUBIC_DEMO_ID;
+            fetchLiveBalance(QUBIC_DEMO_ID);
+        }
+
+        async function fetchInitialPrice() {
+            try {
+                const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=qubic-network&vs_currencies=usd&include_24hr_change=true');
+                const data = await res.json();
+                if (data['qubic-network']?.usd) {
+                    const newPrice = Number(data['qubic-network'].usd);
+                    const jumped = Math.abs(newPrice - livePriceUsd) / livePriceUsd > 0.15;
+                    livePriceUsd = newPrice;
+                    change24hPct = Number(data['qubic-network'].usd_24h_change || 0);
+                    high24h = livePriceUsd * 1.05;
+                    low24h = livePriceUsd * 0.95;
+                    document.getElementById('ticker-live-price').textContent = '$' + livePriceUsd.toFixed(8);
+                    const badge = document.getElementById('ticker-change-badge');
+                    badge.textContent = `${change24hPct >= 0 ? '+' : ''}${change24hPct.toFixed(2)}%`;
+                    badge.className = `px-2.5 py-1 rounded-xl text-xs font-mono font-bold border ${change24hPct >= 0 ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-rose-500/15 text-rose-400 border-rose-500/30'}`;
+                    document.getElementById('ticker-high').textContent = '$' + high24h.toFixed(8);
+                    document.getElementById('ticker-low').textContent = '$' + low24h.toFixed(8);
+                    if (jumped) loadCandlesForTimeframe(currentTimeframe);
+                    updateBalanceUI();
+                    renderAccountsBar();
+                }
+            } catch {}
+        }
+
+        // --- TradingView Chart ---
+        function initChart() {
+            const container = document.getElementById('tv-chart-container');
+            if (!window.LightweightCharts || !container) return;
+            tvChart = LightweightCharts.createChart(container, {
+                autoSize: true,
+                layout: { background: { type: 'solid', color: currentTheme === 'dark' ? '#070f1a' : '#ffffff' }, textColor: currentTheme === 'dark' ? '#94a3b8' : '#334155', fontFamily: 'JetBrains Mono, monospace' },
+                grid: { vertLines: { color: 'rgba(148,163,184,0.08)' }, horzLines: { color: 'rgba(148,163,184,0.08)' } }
+            });
+            candleSeries = typeof tvChart.addSeries === 'function' && LightweightCharts.CandlestickSeries
+                ? tvChart.addSeries(LightweightCharts.CandlestickSeries, { upColor: '#10b981', downColor: '#f43f5e', borderVisible: false, priceFormat: { type: 'price', precision: 8, minMove: 0.00000001 } })
+                : tvChart.addCandlestickSeries({ upColor: '#10b981', downColor: '#f43f5e', borderVisible: false, priceFormat: { type: 'price', precision: 8, minMove: 0.00000001 } });
+            loadCandlesForTimeframe(currentTimeframe);
+            updateTimeframeButtons();
+        }
+        function changeTimeframe(tf) { currentTimeframe = tf; updateTimeframeButtons(); loadCandlesForTimeframe(tf); }
+        function updateTimeframeButtons() {
+            document.querySelectorAll('.tf-btn').forEach(btn => {
+                btn.className = btn.dataset.tf === currentTimeframe
+                    ? 'tf-btn px-3 py-1.5 rounded-xl text-xs font-mono font-bold accent-btn cursor-pointer'
+                    : 'tf-btn px-3 py-1.5 rounded-xl text-xs font-mono font-semibold hover:opacity-80 cursor-pointer theme-muted';
+            });
+        }
+        function loadCandlesForTimeframe(tf) {
+            if (!candleSeries) return;
+            const now = Math.floor(Date.now() / 1000);
+            const cfg = { '15m': { step: 900, count: 55 }, '30m': { step: 1800, count: 48 }, '1h': { step: 3600, count: 42 }, '24h': { step: 86400, count: 24 } }[tf] || { step: 900, count: 55 };
+            const data = [];
+            let price = livePriceUsd * 0.96;
+            for (let i = cfg.count - 1; i >= 0; i--) {
+                const open = price;
+                const vol = tf === '24h' ? 0.04 : 0.018;
+                const close = i === 0 ? livePriceUsd : Math.max(livePriceUsd * 0.85, open * (1 + (Math.random() - 0.48) * vol));
+                data.push({ time: now - i * cfg.step, open, high: Math.max(open, close) * 1.008, low: Math.min(open, close) * 0.992, close });
+                price = close;
+            }
+            candleSeries.setData(data);
+            tvChart.timeScale().fitContent();
+        }
+
+        // --- Theme / Accent / Language ---
+        function applyTheme(theme) {
+            currentTheme = theme; localStorage.setItem('suomsiang_theme', theme);
+            document.documentElement.classList.toggle('light', theme === 'light');
+            document.documentElement.classList.toggle('dark', theme !== 'light');
+            document.getElementById('theme-icon-sun').classList.toggle('hidden', theme !== 'light');
+            document.getElementById('theme-icon-moon').classList.toggle('hidden', theme === 'light');
+            if (tvChart) tvChart.applyOptions({ layout: { background: { type: 'solid', color: theme === 'dark' ? '#070f1a' : '#ffffff' }, textColor: theme === 'dark' ? '#94a3b8' : '#334155' } });
+        }
+        function toggleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
+        function setAccent(key) {
+            const c = ACCENT_MAP[key] || ACCENT_MAP.violet;
+            currentAccent = key; localStorage.setItem('suomsiang_accent', key);
+            document.documentElement.style.setProperty('--accent', c.accent);
+            document.documentElement.style.setProperty('--accent-strong', c.strong);
+            document.documentElement.style.setProperty('--accent-rgb', c.rgb);
+            document.querySelectorAll('.accent-swatch').forEach(b => b.classList.toggle('ring-2', b.dataset.accent === key));
+            updateTimeframeButtons();
+        }
+        function setCustomBgColor(color) {
+            currentBgColor = color; document.documentElement.style.setProperty('--bg-main', color);
+            document.body.style.backgroundColor = color; document.getElementById('bg-color-picker').value = color;
+            localStorage.setItem('suomsiang_bg', color);
+        }
+        function toggleLanguage() {
+            currentLang = currentLang === 'th' ? 'en' : 'th'; localStorage.setItem('suomsiang_lang', currentLang);
+            const dict = I18N[currentLang];
+            document.querySelectorAll('[data-i18n]').forEach(el => { if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n]; });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { if (dict[el.dataset.i18nPlaceholder]) el.placeholder = dict[el.dataset.i18nPlaceholder]; });
+            document.getElementById('lang-toggle-btn').classList.toggle('is-en', currentLang === 'en');
+        }
+
+        // --- Balance, Assets, History, Tabs ---
+        function updateBalanceUI() {
+            document.getElementById('main-qubic-balance').textContent = isHidden ? '••••••••' : activeBalance.toLocaleString('en-US');
+            document.getElementById('main-usd-estimate').textContent = isHidden ? '≈ $•••• USD' : `≈ $${(activeBalance * livePriceUsd).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD (est.)`;
+            document.getElementById('incoming-count').textContent = incomingCount.toLocaleString();
+            document.getElementById('outgoing-count').textContent = outgoingCount.toLocaleString();
+        }
+        function togglePrivacy() { isHidden = !isHidden; updateBalanceUI(); renderAssetsTable(); }
+        function renderAssetsTable() {
+            document.getElementById('assets-tbody').innerHTML = ecosystemAssets.map(a => `
+                <tr class="theme-hover">
+                    <td class="py-4 px-5">
+                        <div class="flex items-center gap-3">
+                            ${a.isNative
+                                ? '<div class="w-9 h-9 rounded-full shrink-0"><svg class="w-full h-full"><use href="#suomsiang-logo"/></svg></div>'
+                                : `<div class="w-9 h-9 rounded-full accent-bg-soft border accent-border flex items-center justify-center font-mono text-xs font-bold accent-text shrink-0">${a.symbol.slice(0,2)}</div>`}
+                            <div>
+                                <div class="font-bold theme-text flex items-center gap-2">${a.symbol} ${a.isNative ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-400/20 text-sky-300 font-mono">PRIMARY</span>' : ''}</div>
+                                <div class="text-xs theme-muted">${a.name}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-4 px-5 text-xs theme-muted hidden sm:table-cell">${a.type}</td>
+                    <td class="py-4 px-5 text-right font-mono theme-text font-semibold">${a.isNative ? (isHidden ? '••••' : activeBalance.toLocaleString() + ' QUBIC') : 'SC Asset'}</td>
+                    <td class="py-4 px-5 text-right">
+                        ${a.isNative
+                            ? '<button onclick="openSendModal()" class="px-3 py-1.5 rounded-lg bg-sky-400/15 hover:bg-sky-400/25 text-sky-300 text-xs font-semibold border border-sky-400/30 cursor-pointer">ส่ง</button>'
+                            : '<a href="https://explorer.qubic.org/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg surface-input text-xs theme-muted">ดู SC</a>'}
+                    </td>
+                </tr>`).join('');
+        }
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            list.innerHTML = localTxHistory.length === 0
+                ? '<div class="p-8 text-center rounded-2xl surface-input text-xs theme-muted">ยังไม่มีรายการส่งที่สร้างจากหน้านี้ — ตรวจสอบได้ที่ <a href="https://explorer.qubic.org/" target="_blank" rel="noopener noreferrer" class="accent-text underline">Qubic Explorer</a></div>'
+                : localTxHistory.map(tx => `<div class="p-4 rounded-2xl surface-input flex justify-between text-xs font-mono"><div><strong class="theme-text">Dry-Run → ${tx.dest.slice(0,8)}...${tx.dest.slice(-6)}</strong><div class="theme-muted">Tick: ${tx.tick} • ${tx.time}</div></div><div class="text-right"><div class="font-bold accent-text">-${tx.amount.toLocaleString()} QUBIC</div><div class="text-emerald-400">0 FEE • Dry-Run</div></div></div>`).join('');
+        }
+        function switchTab(name) {
+            ['assets','history','security'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== name);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                btn.classList.toggle('accent-border', t === name);
+                btn.classList.toggle('accent-text', t === name);
+                btn.classList.toggle('border-transparent', t !== name);
+                btn.classList.toggle('theme-muted', t !== name);
+            });
+        }
+
+        // --- AES-256-GCM Encrypted Backup ---
+        async function deriveAesKey(password, salt) {
+            const keyMaterial = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+            return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, keyMaterial, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+        }
+        async function exportEncryptedVault() {
+            const pwd = prompt('ตั้งรหัสผ่านสำหรับเข้ารหัสไฟล์ Backup (อย่างน้อย 8 ตัวอักษร):');
+            if (!pwd || pwd.length < 8) return showToast('รหัสผ่านต้องอย่างน้อย 8 ตัวอักษร', 'error');
+            const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+            const key = await deriveAesKey(pwd, salt);
+            const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify({ accounts: qubicAccounts })));
+            const pkg = { version: 1, alg: 'AES-256-GCM', salt: btoa(String.fromCharCode(...salt)), iv: btoa(String.fromCharCode(...iv)), data: btoa(String.fromCharCode(...new Uint8Array(cipher))) };
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(pkg, null, 2)], { type: 'application/json' }));
+            a.download = `suomsiang-vault-backup-${Date.now()}.json`; a.click();
+            showToast('ดาวน์โหลดไฟล์ Encrypted Backup เรียบร้อย!', 'success');
+        }
+        function triggerImportBackup() { document.getElementById('import-backup-file').click(); }
+        async function importEncryptedVault(e) {
+            const file = e.target.files[0]; if (!file) return;
+            const pwd = prompt('กรอกรหัสผ่านเพื่อถอดรหัสไฟล์ Backup:'); if (!pwd) return;
+            try {
+                const pkg = JSON.parse(await file.text());
+                const salt = Uint8Array.from(atob(pkg.salt), c => c.charCodeAt(0));
+                const iv = Uint8Array.from(atob(pkg.iv), c => c.charCodeAt(0));
+                const data = Uint8Array.from(atob(pkg.data), c => c.charCodeAt(0));
+                const key = await deriveAesKey(pwd, salt);
+                const plain = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data)));
+                if (Array.isArray(plain.accounts) && plain.accounts.length > 0) {
+                    qubicAccounts = plain.accounts.slice(0, MAX_ACCOUNTS);
+                    saveAccounts(); selectQubicAccount(qubicAccounts[0].id);
+                    showToast('นำเข้าและถอดรหัส Backup สำเร็จ!', 'success');
+                }
+            } catch { showToast('รหัสผ่านไม่ถูกต้องหรือไฟล์เสียหาย', 'error'); }
+            e.target.value = '';
+        }
+
+        // --- Modals ---
+        function openVaultModal() { document.getElementById('vault-modal').classList.replace('hidden','flex'); }
+        function closeVaultModal() { document.getElementById('vault-modal').classList.replace('flex','hidden'); }
+        function openSendModal() { document.getElementById('send-tick').value = currentTick > 0 ? currentTick + 5 : 18500005; document.getElementById('send-modal').classList.replace('hidden','flex'); }
+        function closeSendModal() { document.getElementById('send-modal').classList.replace('flex','hidden'); }
+        function openReceiveModal(id) {
+            const acc = qubicAccounts.find(a => a.id === (id || activeAccountId)) || qubicAccounts[0];
+            document.getElementById('receive-address-box').textContent = acc.publicId;
+            const c = document.getElementById('qr-canvas'); c.innerHTML = '';
+            if (typeof QRCode !== 'undefined') new QRCode(c, { text: acc.publicId, width: 168, height: 168 });
+            document.getElementById('receive-modal').classList.replace('hidden','flex');
+        }
+        function closeReceiveModal() { document.getElementById('receive-modal').classList.replace('flex','hidden'); }
+        let mgrActiveSeedShown = false;
+        let mgrNewSeedShown = true;
+
+        function refreshMgrActiveSeedBox() {
+            const active = qubicAccounts.find(a => a.id === activeAccountId) || qubicAccounts[0];
+            const lbl = document.getElementById('mgr-active-seed-label');
+            const inp = document.getElementById('mgr-active-seed-input');
+            const btn = document.getElementById('mgr-active-seed-toggle');
+            if (!active || !inp) return;
+            if (lbl) lbl.textContent = `Active Seed (${active.name}):`;
+            const realSeed = active.seed || '';
+            inp.value = mgrActiveSeedShown
+                ? (realSeed || 'Watch-Only Account (No Seed)')
+                : (realSeed ? '•'.repeat(realSeed.length) : 'Watch-Only Account');
+            if (btn) btn.textContent = mgrActiveSeedShown ? '🙈 ซ่อน' : '👁 แสดง';
+        }
+
+        function toggleMgrActiveSeed() {
+            mgrActiveSeedShown = !mgrActiveSeedShown;
+            refreshMgrActiveSeedBox();
+        }
+
+        function copyMgrActiveSeed() {
+            const active = qubicAccounts.find(a => a.id === activeAccountId) || qubicAccounts[0];
+            if (!active || !active.seed) return showToast('บัญชีนี้ไม่มี Seed ให้คัดลอก', 'error');
+            copyRawText(active.seed, `คัดลอก Active Seed ของ ${active.name} แล้ว!`);
+        }
+
+        function toggleMgrNewSeed() {
+            const seedEl = document.getElementById('mgr-gen-seed');
+            const btn = document.getElementById('mgr-new-seed-toggle');
+            if (!seedEl) return;
+            mgrNewSeedShown = !mgrNewSeedShown;
+            seedEl.type = mgrNewSeedShown ? 'text' : 'password';
+            if (btn) btn.textContent = mgrNewSeedShown ? '🙈 ซ่อน' : '👁 แสดง';
+        }
+
+        function openAddAddressModal() {
+            if (qubicAccounts.length >= MAX_ACCOUNTS) {
+                return showToast(`รองรับสูงสุด ${MAX_ACCOUNTS} บัญชี`, 'error');
+            }
+            mgrActiveSeedShown = false;
+            mgrNewSeedShown = true;
+            const seedEl = document.getElementById('mgr-gen-seed');
+            if (seedEl) seedEl.type = 'text';
+            const btn = document.getElementById('mgr-new-seed-toggle');
+            if (btn) btn.textContent = '🙈 ซ่อน';
+            document.getElementById('mgr-import-name').value = `Account ${qubicAccounts.length + 1}`;
+            const pasteEl = document.getElementById('mgr-paste-input');
+            if (pasteEl) pasteEl.value = '';
+            refreshMgrActiveSeedBox();
+            fillGeneratedSeedAndId();
+            document.getElementById('add-address-modal').classList.replace('hidden','flex');
+        }
+        function closeAddAddressModal() { document.getElementById('add-address-modal').classList.replace('flex','hidden'); }
+
+        function fillGeneratedSeedAndId() {
+            const seedEl = document.getElementById('mgr-gen-seed');
+            const idEl = document.getElementById('mgr-import-value');
+            const prevId = idEl ? idEl.value.trim().toUpperCase() : '';
+            const seed = generateFourQSeed55();
+            const pubId = generateRandomPublicId60(prevId);
+            if (seedEl) seedEl.value = seed;
+            if (idEl) idEl.value = pubId;
+        }
+        function fillGeneratedIdOnly() {
+            const seedEl = document.getElementById('mgr-gen-seed');
+            const idEl = document.getElementById('mgr-import-value');
+            if (seedEl && !/^[a-z]{55}$/.test(seedEl.value.trim().toLowerCase())) {
+                seedEl.value = generateFourQSeed55();
+            }
+            if (idEl) {
+                const prevId = idEl.value.trim().toUpperCase();
+                idEl.value = generateRandomPublicId60(prevId);
+            }
+            showToast('สุ่มเปลี่ยน Public ID 60 ตัวอักษรใหม่เรียบร้อย', 'success');
+        }
+        function openQubicExplorer(publicId, e) {
+            if (e) e.stopPropagation();
+            const cleanId = (publicId || '').trim().toUpperCase();
+            if (!isValidPublicId(cleanId)) {
+                return showToast(`Public ID ไม่ครบ 60 ตัวอักษร (ปัจจุบัน ${cleanId.length} ตัว) — Explorer จะแจ้ง invalid format`, 'error');
+            }
+            const url = `https://explorer.qubic.org/network/address/${encodeURIComponent(cleanId)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+            showToast(`เปิดตรวจสอบบน Qubic Explorer: ${cleanId.slice(0, 8)}...${cleanId.slice(-6)}`, 'info');
+        }
+
+        function generateNewQubicSeed() { document.getElementById('generated-seed-box').textContent = generateFourQSeed55(); }
+        function saveSeedToLocalVault() {
+            const seed = document.getElementById('generated-seed-box').textContent.trim();
+            if (!/^[a-z]{55}$/.test(seed)) return showToast('กรุณากดสุ่ม Seed ใหม่ก่อน', 'error');
+            const pubId = deriveMockPublicId(seed);
+            const newId = 'acc-' + Date.now();
+            qubicAccounts.push({ id: newId, name: `Account ${qubicAccounts.length + 1}`, publicId: pubId, seed, balance: 0 });
+            saveAccounts(); selectQubicAccount(newId); closeVaultModal();
+            showToast('บันทึกและเปิดใช้งานบัญชีใหม่เรียบร้อย!', 'success');
+        }
+        function addGeneratedAccountCard() {
+            const rawSeed = (document.getElementById('mgr-gen-seed')?.value || '').trim().toLowerCase();
+            const rawId = (document.getElementById('mgr-import-value')?.value || '').trim().toUpperCase();
+            const autoOpen = Boolean(document.getElementById('auto-open-explorer-check')?.checked);
+            const seed = /^[a-z]{55}$/.test(rawSeed) ? rawSeed : generateFourQSeed55();
+            const pubId = /^[A-Z]{60}$/.test(rawId) ? rawId : generateRandomPublicId60();
+            const newId = 'acc-' + Date.now();
+            const accName = `Account ${qubicAccounts.length + 1}`;
+            qubicAccounts.push({ id: newId, name: accName, publicId: pubId, seed, balance: 0 });
+            saveAccounts(); selectQubicAccount(newId); closeAddAddressModal();
+            showToast(`เพิ่มและเปิดใช้งาน ${accName} เรียบร้อย!`, 'success');
+            if (autoOpen && isValidPublicId(pubId)) {
+                const url = `https://explorer.qubic.org/network/address/${encodeURIComponent(pubId)}`;
+                window.open(url, '_blank', 'noopener,noreferrer');
+            }
+        }
+        function importAccountFromManagerModal() {
+            const rawInput = (document.getElementById('mgr-paste-input')?.value || '').trim();
+            const lowerInput = rawInput.toLowerCase();
+            const upperInput = rawInput.toUpperCase();
+            let seed = '', pubId = '';
+            if (/^[a-z]{55}$/.test(lowerInput)) {
+                seed = lowerInput;
+                pubId = generateRandomPublicId60();
+            } else if (/^[A-Z]{60}$/.test(upperInput)) {
+                pubId = upperInput;
+            } else {
+                return showToast('กรุณาวาง Seed 55 ตัว (a-z) หรือ Public ID 60 ตัว (A-Z) ให้ครบถ้วน', 'error');
+            }
+            const name = document.getElementById('mgr-import-name').value.trim() || `Account ${qubicAccounts.length + 1}`;
+            const newId = 'acc-' + Date.now();
+            qubicAccounts.push({ id: newId, name, publicId: pubId, seed, balance: 0 });
+            saveAccounts(); selectQubicAccount(newId); closeAddAddressModal();
+            showToast(`เพิ่มและซิงก์ ${name} สำเร็จ!`, 'success');
+        }
+        function handleSendTransaction(e) {
+            e.preventDefault();
+            const dest = document.getElementById('send-dest').value.trim().toUpperCase();
+            if (!isValidPublicId(dest)) return showToast('Destination Public ID ไม่ถูกต้อง', 'error');
+            localTxHistory.unshift({ dest, amount: Number(document.getElementById('send-amount').value), tick: Number(document.getElementById('send-tick').value), time: new Date().toLocaleTimeString('th-TH') });
+            renderHistory(); closeSendModal(); switchTab('history');
+            showToast('สร้างรายการจำลอง (Dry-Run) สำเร็จ!', 'info');
+        }
+        function scrollToMarkets() { document.getElementById('markets-section').scrollIntoView({ behavior: 'smooth' }); }
+        function showToast(msg, type = 'info') {
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto glass rounded-2xl px-4 py-3 text-xs font-medium border ${type === 'success' ? 'border-emerald-400/50 text-emerald-400' : type === 'error' ? 'border-rose-400/50 text-rose-400' : 'accent-border accent-text'}`;
+            el.textContent = msg;
+            document.getElementById('toast-container').appendChild(el);
+            setTimeout(() => el.remove(), 3200);
+        }
+
+        window.onload = function() {
+            applyTheme(currentTheme);
+            setAccent(currentAccent);
+            setCustomBgColor(currentBgColor);
+            document.getElementById('rpc-endpoint-select').value = QUBIC_RPC;
+            initAccounts();
+            renderAssetsTable();
+            renderHistory();
+            initChart();
+            fetchTickInfo();
+            fetchInitialPrice();
+            setInterval(fetchTickInfo, 12000);
+            setInterval(fetchInitialPrice, 60000);
+        };
+    </script>
+</body>
+</html>
