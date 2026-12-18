@@ -2,7 +2,7 @@
 <html lang="th" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' blob:; frame-src https://s.tradingview.com; manifest-src 'self'; worker-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://rpc.qubic.org https://api.coingecko.com; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' blob:; frame-src https://s.tradingview.com; manifest-src 'self'; worker-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://rpc.qubic.org https://api.coingecko.com; base-uri 'none'; form-action 'none'">
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Suomsiang Wallet | Qubic Mainnet Vault</title>
@@ -201,6 +201,11 @@ body{padding-left:56px;transition:padding .25s}
 <style>.mclose{position:absolute;top:12px;right:14px;z-index:5;padding:10px 20px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.14);color:var(--text-primary)}
 html{-webkit-text-size-adjust:100%}body{overflow-x:hidden}#lock-screen>div{max-width:min(28rem,100%)}
 @media(pointer:coarse){input,textarea,select{font-size:16px!important}}</style>
+<style>#cb{display:none;gap:8px}#mu.chat>*:not(.mh):not(#cb){display:none}#mu.chat #cb{display:grid}
+#cm{max-height:34vh;overflow:auto;display:grid;gap:6px;align-content:start}#cm div{padding:8px 10px;border-radius:12px;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere}
+#cm .bot{background:rgba(255,255,255,.12)}#cm .me{background:var(--pa);color:#000;justify-self:end}
+#cq{display:flex;flex-wrap:wrap;gap:6px;max-height:26vh;overflow:auto}#cq button{font-size:12px;border:1px solid var(--pa);border-radius:999px;padding:6px 10px;text-align:left}
+#ci{flex:1;min-width:0;background:#000;color:#fff;border-radius:10px;padding:8px}#mu .mh{flex-wrap:wrap}</style>
 </head>
 <body class="bg-cyber-grid antialiased">
 
@@ -10826,8 +10831,9 @@ for(const [id,key] of [["m1","a"],["m2","b"],["m3","s"]]){x(id).value=ui[key];x(
 const draw=()=>{if(v.paused)return;requestAnimationFrame(draw);const W=c.width,H=c.height;g.clearRect(0,0,W,H);
  if(ui.s==="wave"){an.getByteTimeDomainData(data);g.beginPath();data.forEach((d,i)=>g.lineTo(i*W/data.length,d/255*H));g.strokeStyle=ui.a;g.lineWidth=3;g.stroke()}
  else{an.getByteFrequencyData(data);const N=48;for(let i=0;i<N;i++){const h=data[i*2]/255*H;g.fillStyle=ui.s==="rainbow"?`hsl(${i*360/N},90%,60%)`:ui.a;g.fillRect(i*W/N,H-h,W/N-3,h)}}};
+try{navigator.audioSession.type="playback"}catch{}
 const play=async()=>{if(!q.length)return;if(!ac){ac=new AudioContext();an=ac.createAnalyser();an.fftSize=256;data=new Uint8Array(an.frequencyBinCount);ac.createMediaElementSource(v).connect(an);an.connect(ac.destination)}
- await ac.resume();try{await v.play()}catch{$("เล่นไฟล์นี้ไม่ได้","error")}};
+ await ac.resume();try{await v.play()}catch(e){let m=`เล่นไม่ได้ (${e.name})`;try{const r=await fetch(v.currentSrc||v.src,{method:"HEAD"});if(!r.ok)m=`ไม่พบไฟล์เพลง (${r.status}) ตรวจว่าอัปโหลด music/song1.mp3 แล้ว`}catch{}if(e.name==="NotAllowedError")m="เบราว์เซอร์บล็อกเสียง ลองกดเล่นอีกครั้ง";$(m,"error")}};
 const load=i=>{k=(i+q.length)%q.length;if(v.src.startsWith("blob:"))URL.revokeObjectURL(v.src);v.src=q[k].url||URL.createObjectURL(q[k]);v.style.display=/\.mp4$/i.test(q[k].name)?"block":"none";x("mn").textContent=q[k].name;[...x("ml").children].forEach((li,j)=>li.className=j===k?"now":"");play()};
 {const d={name:"สุ่มเสี่ยงมิวสิค — suomsiangcrypto",url:"music/song1.mp3"},li=el("li","",x("ml"));li.textContent=d.name;li.onclick=()=>load(0);q.push(d);v.src=d.url;v.preload="metadata";x("mn").textContent=d.name;[...x("ml").children][0].className="now"}
 x("mi").onchange=e=>{const first=!q.length;for(const f of e.target.files){const n=q.push(f)-1,li=el("li","",x("ml"));li.textContent=f.name;li.onclick=()=>load(n)}e.target.value="";if(first&&q.length)load(0)};
@@ -10899,6 +10905,31 @@ const load=()=>{fr.src="https://s.tradingview.com/widgetembed/?"+new URLSearchPa
 const set=v=>{on=v;localStorage.setItem("suomsiang_tv",v?"1":"0");x("tv-chart-container").style.display=v?"none":"";x("chart-error").style.display=v?"none":"";fr.style.display=v?"block":"none";tfs.style.display=v?"none":"";sel.style.display=x("tvo").style.display=v?"":"none";btn.textContent=v?"↩ กลับกราฟเดิม":"📊 ดูแบบ TradingView";if(v)load();else dispatchEvent(new Event("resize"))};
 btn.onclick=()=>set(!on);sel.onchange=load;x("tvo").onclick=()=>open("https://www.tradingview.com/chart/?symbol="+encodeURIComponent(sym()),"_blank","noopener");
 if(localStorage.getItem("suomsiang_tv")==="1")set(true);
+}
+
+{
+const QA=[
+["เริ่มใช้ครั้งแรกต้องทำยังไง","ตั้งรหัสผ่าน Vault ให้ยาวและเดายาก (แนะนำ 10 ตัวขึ้นไป) แล้วแอปจะสร้าง Account 1 ให้ จากนั้นรีบ Export Backup ที่หน้า Security & Backup และจด Seed เก็บไว้ในที่ปลอดภัย","เริ่ม ครั้งแรก สร้าง ตั้งรหัส"],
+["Seed คืออะไร ดูได้ที่ไหน","Seed คือรหัสลับ 55 ตัวอักษรที่คุมเหรียญของบัญชีนั้น ใครได้ไปก็ใช้เหรียญได้ ดูได้ที่ปุ่ม ⋮ ในการ์ดบัญชี เลือก ดู Seed หรือ คัดลอก Seed อย่าส่งให้ใครและอย่าแคปหน้าจอ","seed ซีด รหัสลับ"],
+["ส่ง QUBIC ทำยังไง","กดปุ่ม ส่ง QUBIC หรือเมนู Payment ใส่ Address ผู้รับ 60 ตัว (บนมือถือสแกน QR ได้) ใส่จำนวน แล้วกดตรวจสอบ เช็ก Address อีกรอบก่อนกดยืนยัน เพราะส่งแล้วยกเลิกไม่ได้ ควรลองส่งจำนวนน้อยก่อน","ส่ง โอน payment"],
+["รับ QUBIC ทำยังไง","กดปุ่ม รับ QUBIC หรือเมนู Receive จะมี QR กับ Address ของบัญชีที่ใช้งานอยู่ ให้ผู้ส่งสแกนหรือกดคัดลอก Address ส่งไปให้","รับ receive qr คิวอาร์"],
+["เพิ่มหรือสลับบัญชีได้ยังไง","กด + Add Address เลือกสร้างใหม่ วาง Seed ที่มี หรือเพิ่มแบบดูอย่างเดียว ได้สูงสุด 15 บัญชี กดที่การ์ดเพื่อเปลี่ยนบัญชีที่ใช้งาน บัญชีที่ Active จะมีไฟสีรุ้งวิ่งรอบกรอบ","เพิ่ม สลับ บัญชี account"],
+["สำรองข้อมูลและกู้คืนยังไง","ไปที่ Security & Backup กด Export Encrypted Backup เก็บไฟล์ไว้หลายที่ ถ้าเปลี่ยนเครื่อง ที่หน้าตั้งรหัสจะมีช่อง กู้จากไฟล์ Backup ต้องใช้รหัสผ่านที่ตั้งตอน Export ถ้าเปลี่ยนรหัสผ่านแล้ว ให้ Export ใหม่","backup สำรอง กู้ ย้ายเครื่อง"],
+["เปิดสแกนใบหน้าได้ยังไง","ที่ Security & Backup กด เปิดใช้สแกนใบหน้าปลดล็อก แล้วทำตามขั้นตอน ต้องเปิดผ่าน https เครื่องจะเลือกใช้ใบหน้าหรือลายนิ้วมือเอง iPhone ต้อง iOS 18 ขึ้นไป และยังต้องจำรหัสผ่านไว้เสมอ","ใบหน้า face id สแกน ลายนิ้วมือ"],
+["ลืมรหัสผ่านทำยังไง","กู้รหัสผ่านไม่ได้ ถ้ามี Seed หรือไฟล์ Backup ที่รู้รหัส ให้กด ลืมรหัสผ่าน / ลบ Vault ที่หน้าล็อก (ข้อมูลในเครื่องจะถูกลบ) แล้วตั้ง Vault ใหม่ จากนั้นเพิ่มบัญชีโดยวาง Seed เดิม ถ้าไม่มีทั้งสองอย่างจะกู้เหรียญไม่ได้","ลืม รหัสผ่าน password"],
+["ปรับแต่งหน้าตาแอปได้อะไรบ้าง","เลือกสีธีม 14 สีที่จุดสีด้านบน ปุ่ม BG เปลี่ยนสีพื้น สลับโหมดมืด/สว่าง และ TH/EN ในกรอบแต่ละบัญชีเปลี่ยนสีการ์ดและรูปพื้นหลังได้ ส่วนเครื่องเล่นเพลงเปลี่ยนสีปุ่ม สีพื้น และรูปแบบคลื่นเสียงได้","สี ธีม หน้าตา พื้นหลัง เปลี่ยน"],
+["ยอดเหรียญหรือราคาไม่ขึ้นต้องทำไง","ต้องต่ออินเทอร์เน็ต ยอดดึงจาก rpc.qubic.org กดปุ่ม ↻ ในการ์ดบัญชีหรือ Sync ด้านบนเพื่อรีเฟรช ราคาดึงจาก CoinGecko อาจโหลดช้าหรือไม่ได้ชั่วคราว ถ้ายังไม่ขึ้นให้ลองอีกครั้งในไม่กี่นาที และแอปล็อกอัตโนมัติเมื่อไม่ใช้งาน 10 นาที","ยอด ราคา ไม่ขึ้น โหลด sync"]];
+const P=x("mu"),hd=P.querySelector(".mh"),mx=x("mx");
+const tg=document.createElement("button");tg.type="button";tg.textContent="🤖 ผู้ช่วยอัจฉริยะ";tg.style.cssText="font-size:13px;font-weight:700;border:1px solid var(--pa);border-radius:12px;padding:8px 10px";hd.insertBefore(tg,mx);
+const C=document.createElement("div");C.id="cb";C.innerHTML='<div id="cm"></div><div id="cq"></div><div class="mb"><input id="ci" placeholder="พิมพ์คำถาม..." aria-label="พิมพ์คำถาม"><button type="button" id="cs">ส่ง</button></div>';P.appendChild(C);
+const add=(t,me)=>{const d=document.createElement("div");d.className=me?"me":"bot";d.textContent=t;x("cm").appendChild(d);x("cm").scrollTop=1e9};
+const ask=i=>{add(QA[i][0],1);setTimeout(()=>add(QA[i][1]),250)};
+QA.forEach((q,i)=>{const b=document.createElement("button");b.type="button";b.textContent=q[0];b.onclick=()=>ask(i);x("cq").appendChild(b)});
+const find=t=>{t=t.toLowerCase();let best=-1,sc=0;QA.forEach((q,i)=>{const n=q[2].split(" ").filter(k=>t.includes(k)).length;if(n>sc){sc=n;best=i}});return best};
+const send=()=>{const t=x("ci").value.trim();if(!t)return;x("ci").value="";const i=find(t);if(i>=0)ask(i);else{add(t,1);setTimeout(()=>add("ขอโทษนะ ตอบได้เฉพาะ 10 เรื่องด้านล่าง เลือกกดได้เลย"),250)}};
+x("cs").onclick=send;x("ci").onkeydown=e=>{if(e.key==="Enter")send()};
+add("สวัสดี ผมคือผู้ช่วยอัจฉริยะของ Suomsiang Wallet เลือกกดคำถามด้านล่างได้เลย");
+tg.onclick=()=>{const o=P.classList.toggle("chat");tg.textContent=o?"🎵 กลับหน้าเพลง":"🤖 ผู้ช่วยอัจฉริยะ"};
 }
 })();
 /*! Bundled license information:
