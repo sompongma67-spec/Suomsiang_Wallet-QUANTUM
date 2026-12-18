@@ -2,7 +2,7 @@
 <html lang="th" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; manifest-src 'self'; worker-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://rpc.qubic.org https://api.coingecko.com; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' blob:; frame-src https://s.tradingview.com; manifest-src 'self'; worker-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://rpc.qubic.org https://api.coingecko.com; base-uri 'none'; form-action 'none'">
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Suomsiang Wallet | Qubic Mainnet Vault</title>
@@ -10828,7 +10828,8 @@ const draw=()=>{if(v.paused)return;requestAnimationFrame(draw);const W=c.width,H
  else{an.getByteFrequencyData(data);const N=48;for(let i=0;i<N;i++){const h=data[i*2]/255*H;g.fillStyle=ui.s==="rainbow"?`hsl(${i*360/N},90%,60%)`:ui.a;g.fillRect(i*W/N,H-h,W/N-3,h)}}};
 const play=async()=>{if(!q.length)return;if(!ac){ac=new AudioContext();an=ac.createAnalyser();an.fftSize=256;data=new Uint8Array(an.frequencyBinCount);ac.createMediaElementSource(v).connect(an);an.connect(ac.destination)}
  await ac.resume();try{await v.play()}catch{$("เล่นไฟล์นี้ไม่ได้","error")}};
-const load=i=>{k=(i+q.length)%q.length;URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(q[k]);v.style.display=/\.mp4$/i.test(q[k].name)?"block":"none";x("mn").textContent=q[k].name;[...x("ml").children].forEach((li,j)=>li.className=j===k?"now":"");play()};
+const load=i=>{k=(i+q.length)%q.length;if(v.src.startsWith("blob:"))URL.revokeObjectURL(v.src);v.src=q[k].url||URL.createObjectURL(q[k]);v.style.display=/\.mp4$/i.test(q[k].name)?"block":"none";x("mn").textContent=q[k].name;[...x("ml").children].forEach((li,j)=>li.className=j===k?"now":"");play()};
+{const d={name:"สุ่มเสี่ยงมิวสิค — suomsiangcrypto",url:"music/song1.mp3"},li=el("li","",x("ml"));li.textContent=d.name;li.onclick=()=>load(0);q.push(d);v.src=d.url;v.preload="metadata";x("mn").textContent=d.name;[...x("ml").children][0].className="now"}
 x("mi").onchange=e=>{const first=!q.length;for(const f of e.target.files){const n=q.push(f)-1,li=el("li","",x("ml"));li.textContent=f.name;li.onclick=()=>load(n)}e.target.value="";if(first&&q.length)load(0)};
 x("my").onclick=()=>v.paused?play():v.pause();x("mp").onclick=()=>q.length&&load(k-1);x("mf").onclick=()=>q.length&&load(k+1);
 v.onplay=()=>{x("my").textContent="⏸";draw()};v.onpause=()=>x("my").textContent="▶";v.onended=()=>load(k+1);
@@ -10882,6 +10883,22 @@ const start=async()=>{if(stream||busy)return;busy=true;try{const st=await naviga
 sc.querySelector("button").onclick=stop;
 const sb=btn("📷 สแกน QR ด้วยกล้อง",x("send-form"));sb.onclick=start;x("send-form").prepend(sb);
 let open=false;new MutationObserver(()=>{const o=!x("send-modal").classList.contains("hidden");if(o&&!open&&matchMedia("(pointer:coarse)").matches)start();if(!o)stop();open=o}).observe(x("send-modal"),{attributes:true,attributeFilter:["class"]});
+}
+
+{
+// สลับกราฟเป็น TradingView ตัวจริง (ฝัง iframe จาก s.tradingview.com)
+const box=x("tv-chart-container").parentElement,sec=box.closest("section"),row=sec.firstElementChild,tfs=row.lastElementChild;
+const SYM={"GATEIO:QUBICUSDT":"Gate.io USDT","MEXC:QUBICUSDT":"MEXC USDT","MEXC:QUBICUSDC":"MEXC USDC"};
+const g=document.createElement("div");g.className="flex items-center gap-2 self-start sm:self-auto flex-wrap";
+g.innerHTML='<button type="button" id="tvb" class="px-4 py-2 rounded-xl surface-input text-xs font-bold cursor-pointer">📊 ดูแบบ TradingView</button><select id="tvs" class="px-2 py-2 rounded-xl surface-input text-xs" style="display:none" aria-label="คู่เทรด">'+Object.entries(SYM).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")+'</select><button type="button" id="tvo" class="px-3 py-2 rounded-xl surface-input text-xs cursor-pointer" style="display:none">↗ เปิดแท็บใหม่</button>';
+row.insertBefore(g,tfs);
+const fr=document.createElement("iframe");fr.title="TradingView";fr.className="absolute inset-0 w-full h-full";fr.style.cssText="border:0;display:none";fr.allow="fullscreen";box.appendChild(fr);
+const sel=x("tvs"),btn=x("tvb"),sym=()=>sel.value,light=()=>document.documentElement.classList.contains("light");
+let on=false;
+const load=()=>{fr.src="https://s.tradingview.com/widgetembed/?"+new URLSearchParams({symbol:sym(),interval:"15",theme:light()?"light":"dark",style:"1",locale:"th",timezone:"Asia/Bangkok",allow_symbol_change:"1",withdateranges:"1",hide_side_toolbar:"0"})};
+const set=v=>{on=v;localStorage.setItem("suomsiang_tv",v?"1":"0");x("tv-chart-container").style.display=v?"none":"";x("chart-error").style.display=v?"none":"";fr.style.display=v?"block":"none";tfs.style.display=v?"none":"";sel.style.display=x("tvo").style.display=v?"":"none";btn.textContent=v?"↩ กลับกราฟเดิม":"📊 ดูแบบ TradingView";if(v)load();else dispatchEvent(new Event("resize"))};
+btn.onclick=()=>set(!on);sel.onchange=load;x("tvo").onclick=()=>open("https://www.tradingview.com/chart/?symbol="+encodeURIComponent(sym()),"_blank","noopener");
+if(localStorage.getItem("suomsiang_tv")==="1")set(true);
 }
 })();
 /*! Bundled license information:
