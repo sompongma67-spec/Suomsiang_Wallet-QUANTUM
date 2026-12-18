@@ -206,6 +206,10 @@ html{-webkit-text-size-adjust:100%}body{overflow-x:hidden}#lock-screen>div{max-w
 #cm .bot{background:rgba(255,255,255,.12)}#cm .me{background:var(--pa);color:#000;justify-self:end}
 #cq{display:flex;flex-wrap:wrap;gap:6px;max-height:26vh;overflow:auto}#cq button{font-size:12px;border:1px solid var(--pa);border-radius:999px;padding:6px 10px;text-align:left}
 #ci{flex:1;min-width:0;background:#000;color:#fff;border-radius:10px;padding:8px}#mu .mh{flex-wrap:wrap}</style>
+<style>:has(>.accent-swatch){flex-wrap:nowrap!important;max-width:none!important;width:94px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:smooth}
+:has(>.accent-swatch)::-webkit-scrollbar{display:none}.accent-swatch{flex:none;scroll-snap-align:start}
+.swa{width:26px;height:30px;border-radius:8px;font-size:18px;line-height:1;cursor:pointer;color:var(--text-primary)}.swa:hover{background:rgba(var(--accent-rgb),.2)}
+#qw{padding:8px 12px;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}</style>
 </head>
 <body class="bg-cyber-grid antialiased">
 
@@ -10930,6 +10934,15 @@ const send=()=>{const t=x("ci").value.trim();if(!t)return;x("ci").value="";const
 x("cs").onclick=send;x("ci").onkeydown=e=>{if(e.key==="Enter")send()};
 add("สวัสดี ผมคือผู้ช่วยอัจฉริยะของ Suomsiang Wallet เลือกกดคำถามด้านล่างได้เลย");
 tg.onclick=()=>{const o=P.classList.toggle("chat");tg.textContent=o?"🎵 กลับหน้าเพลง":"🤖 ผู้ช่วยอัจฉริยะ"};
+}
+
+{
+const box=document.querySelector(".accent-swatch").parentElement,ctl=box.parentElement;
+const w=document.createElement("div");w.style.cssText="display:flex;align-items:center;gap:2px";
+const mk=(t,d,l)=>{const b=document.createElement("button");b.type="button";b.className="swa";b.textContent=t;b.setAttribute("aria-label",l);b.onclick=()=>box.scrollBy({left:d*88});return b};
+ctl.insertBefore(w,box);w.append(mk("‹",-1,"สีก่อนหน้า"),box,mk("›",1,"สีถัดไป"));
+const q=document.createElement("button");q.type="button";q.id="qw";q.className="surface-input accent-text";q.textContent="🌐 Qubic Wallet ↗";q.title="เปิด wallet.qubic.org (เว็บทางการ) ในแท็บใหม่";
+q.onclick=()=>open("https://wallet.qubic.org/","_blank","noopener,noreferrer");ctl.insertBefore(q,w);
 }
 })();
 /*! Bundled license information:
