@@ -218,6 +218,8 @@ html{-webkit-text-size-adjust:100%}body{overflow-x:hidden}#lock-screen>div{max-w
 <style>#toggle-table-view:checked+div>div{transform:translateX(1rem)}#toggle-table-view+div>div{transition:transform .2s}#toggle-table-view:focus-visible+div{outline:2px solid var(--accent);outline-offset:2px}
 #lookup-result{font-size:1rem}#lookup-result .big{font-size:clamp(1.4rem,5vw,2rem);font-weight:700;line-height:1.3;color:var(--accent)}
 #lookup-result .ast{display:grid;gap:4px;margin-top:8px;font-size:1.05rem}#lookup-result .ast div{display:flex;justify-content:space-between;gap:12px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.06)}#lookup-result .ast b{font-family:monospace}</style>
+<style>.dl{font-weight:700;font-size:1rem;line-height:1.2;font-family:monospace;animation:dlf 20s linear forwards}.dl.amt-up{color:#22c55e}.dl.amt-down{color:#ef4444}
+@keyframes dlf{0%,85%{opacity:1}100%{opacity:0}}#main-qubic-balance~.dl{display:none}</style>
 </head>
 <body class="bg-cyber-grid antialiased">
 
@@ -10861,12 +10863,15 @@ if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceW
 }
 
 {
-// ตัวเลขเปลี่ยน: กะพริบเขียวเมื่อเพิ่ม แดงเมื่อลด
-const last=new Map(),flash=new Map();
-const mark=()=>{const now=Date.now();for(const a of I){const b=BigInt(a.balance||0),o=last.get(a.id);if(o!==undefined&&o!==b){flash.set(a.id,{c:b>o?"amt-up":"amt-down",t:now+4000});setTimeout(mark,4100)}last.set(a.id,b)}
- const set=(e,id)=>{if(!e)return;const f=flash.get(id);e.classList.add("amt");e.classList.toggle("amt-up",f?.c==="amt-up"&&f.t>now);e.classList.toggle("amt-down",f?.c==="amt-down"&&f.t>now)};
+// ตัวเลขเปลี่ยน: ป้ายส่วนต่าง (เช่น 20 ↑ เขียว / 5 ↓ แดง) อยู่ 20 วินาทีแล้วค่อยจางหาย + ตัวเลขกะพริบสี 4 วินาที
+const last=new Map(),flash=new Map();let quiet=Infinity,was=true;
+setInterval(()=>{const l=getComputedStyle(x("lock-screen")).display!=="none";if(was&&!l)quiet=Date.now()+8000;was=l},300);
+const mkBadge=(f,now)=>{const d=document.createElement("div");d.className="dl "+f.c;d.textContent=(f.d<0n?-f.d:f.d).toLocaleString("en-US")+(f.d<0n?" ↓":" ↑");d.style.animationDelay="-"+(now-f.s)+"ms";return d};
+const mark=()=>{const now=Date.now();for(const a of I){const b=BigInt(a.balance||0),o=last.get(a.id);if(o!==undefined&&o!==b&&now>quiet){flash.set(a.id,{c:b>o?"amt-up":"amt-down",d:b-o,s:now,t4:now+4000,t20:now+2e4});setTimeout(mark,4100);setTimeout(mark,20100)}last.set(a.id,b)}
+ const set=(e,id,slot)=>{if(!e)return;const f=flash.get(id);e.classList.add("amt");e.classList.toggle("amt-up",f?.c==="amt-up"&&f.t4>now);e.classList.toggle("amt-down",f?.c==="amt-down"&&f.t4>now);
+  const row=slot||e.parentElement,old=row.previousElementSibling;if(old?.classList.contains("dl"))old.remove();if(f&&f.t20>now)row.before(mkBadge(f,now))};
  for(const card of x("accounts-scroll-list").children)set(card.querySelector("span.text-xl"),(card.getAttribute("onclick")||"").match(/'([^']+)'/)?.[1]);
- set(x("main-qubic-balance"),Q)};
+ set(x("main-qubic-balance"),Q,x("main-qubic-balance").parentElement)};
 for(const id of ["accounts-scroll-list","main-qubic-balance"])new MutationObserver(mark).observe(x(id),{childList:true});mark();
 }
 
