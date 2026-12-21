@@ -10901,7 +10901,7 @@ const tick=()=>{if(!stream)return;if(vid.videoWidth){cv.width=vid.videoWidth;cv.
 const start=async()=>{if(stream||busy)return;busy=true;try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});if(x("send-modal").classList.contains("hidden"))st.getTracks().forEach(t=>t.stop());else{stream=st;vid.srcObject=st;sc.style.display="flex";await vid.play();tick()}}catch{stop();$("เปิดกล้องไม่ได้ ตรวจสิทธิ์กล้อง","error")}busy=false};
 sc.querySelector("button").onclick=stop;
 const sb=btn("📷 สแกน QR ด้วยกล้อง",x("send-form"));sb.onclick=start;x("send-form").prepend(sb);
-let open=false;new MutationObserver(()=>{const o=!x("send-modal").classList.contains("hidden");if(o&&!open&&matchMedia("(pointer:coarse)").matches)start();if(!o)stop();open=o}).observe(x("send-modal"),{attributes:true,attributeFilter:["class"]});
+let open=false;new MutationObserver(()=>{const o=!x("send-modal").classList.contains("hidden");if(!o)stop();open=o}).observe(x("send-modal"),{attributes:true,attributeFilter:["class"]});
 }
 
 {
@@ -10960,9 +10960,9 @@ document.addEventListener("click",e=>{const t=e.target.closest?.(".txh");if(!t)r
 // สมุดรายชื่อ + เตือน Address ใหม่
 const BK="suomsiang_book";let book=[];try{book=JSON.parse(localStorage.getItem(BK))||[]}catch{}
 const sel=document.createElement("select"),row=document.createElement("div");row.id="bk-row";sel.id="bk-sel";sel.className="surface-input";sel.setAttribute("aria-label","สมุดรายชื่อ");
-const sv=document.createElement("button");sv.type="button";sv.className="surface-input rounded-xl text-xs";sv.textContent="💾 บันทึกชื่อ Address นี้";row.append(sel,sv);
+const sv=document.createElement("button");sv.type="button";sv.className="surface-input rounded-xl text-xs";sv.textContent="💾 บันทึกชื่อ";row.append(sel,sv);
 x("send-dest").closest("label").after(row);
-const fill=()=>{sel.innerHTML='<option value="">📒 เลือกจากสมุดรายชื่อ ('+book.length+')</option>'+book.map((b,i)=>`<option value="${i}"></option>`).join("");[...sel.options].slice(1).forEach((o,i)=>o.textContent=book[i].name+" • "+book[i].addr.slice(0,6)+"..."+book[i].addr.slice(-4))};fill();
+const fill=()=>{sel.innerHTML='<option value="">📒 สมุดรายชื่อ ('+book.length+')</option>'+book.map((b,i)=>`<option value="${i}"></option>`).join("");[...sel.options].slice(1).forEach((o,i)=>o.textContent=book[i].name+" • "+book[i].addr.slice(0,6)+"..."+book[i].addr.slice(-4))};fill();
 sel.onchange=()=>{if(sel.value==="")return;const d=x("send-dest");d.value=book[sel.value].addr;d.dispatchEvent(new Event("input",{bubbles:true}))};
 sv.onclick=()=>{const a=x("send-dest").value.trim();if(!/^[A-Z]{60}$/.test(a))return $("ใส่ Address 60 ตัวให้ครบก่อน","error");const n=prompt("ตั้งชื่อ (เช่น แม่, ร้านค้า)");if(!n)return;book=book.filter(b=>b.addr!==a);book.push({name:n.slice(0,30),addr:a});localStorage.setItem(BK,JSON.stringify(book));fill();$("บันทึกชื่อแล้ว","success")};
 const warn=document.createElement("div");warn.id="review-warn";x("review-dest").after(warn);
