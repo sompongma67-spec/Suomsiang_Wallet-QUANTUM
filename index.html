@@ -220,6 +220,13 @@ html{-webkit-text-size-adjust:100%}body{overflow-x:hidden}#lock-screen>div{max-w
 #lookup-result .ast{display:grid;gap:4px;margin-top:8px;font-size:1.05rem}#lookup-result .ast div{display:flex;justify-content:space-between;gap:12px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.06)}#lookup-result .ast b{font-family:monospace}</style>
 <style>.dl{font-weight:700;font-size:1rem;line-height:1.2;font-family:monospace;animation:dlf 20s linear forwards}.dl.amt-up{color:#22c55e}.dl.amt-down{color:#ef4444}
 @keyframes dlf{0%,85%{opacity:1}100%{opacity:0}}#main-qubic-balance~.dl{display:none}</style>
+<style>#fl{position:fixed;right:8px;top:112px;z-index:41;display:none;flex-direction:column;gap:12px;width:76px}
+#fl a{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:#fff;font-size:11px;font-weight:700;line-height:1.15;text-align:center}
+#fl .ic,#sb .ic{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;font-size:24px;background:var(--bg-modal);border:2px solid var(--accent);box-shadow:0 0 12px rgba(var(--accent-rgb),.45);transition:transform .15s}
+#fl a:hover .ic,#fl a:focus-visible .ic{transform:scale(1.12)}#fl .lb{padding:2px 6px;border-radius:8px;background:rgba(0,0,0,.65);overflow-wrap:anywhere}
+#sb a{display:flex;gap:12px;align-items:center;width:100%;padding:10px 12px;border-radius:12px;font-size:14px;color:var(--text-primary);text-decoration:none}#sb a:hover,#sb a:focus-visible{background:rgba(var(--accent-rgb),.18)}
+#sb .ic{width:28px;height:28px;font-size:16px;border-width:1px;box-shadow:none}#sb .sbh{margin:12px 12px 4px;font-size:11px;opacity:.6}
+@media(min-width:1000px){#fl{display:flex}body{padding-right:92px}#sb .sbh,#sb a.ex{display:none}}</style>
 </head>
 <body class="bg-cyber-grid antialiased">
 
@@ -11043,6 +11050,15 @@ const addRows=async()=>{const id=Ue()?.publicId;if(!id||tb.querySelector("tr[dat
  for(const a of l){const tr=document.createElement("tr");tr.dataset.extra="1";const c1=document.createElement("td"),c2=document.createElement("td"),c3=document.createElement("td"),c4=document.createElement("td");
   c1.className="py-4 px-5 font-bold theme-text";c1.textContent=a.name;c2.className="py-4 px-5 text-xs theme-muted hidden sm:table-cell";c2.textContent="Asset / โทเคนบน Qubic";c3.className="py-4 px-5 text-right font-mono theme-text";c3.textContent=Et?"••••":fmt(a.units);c4.className="py-4 px-5";tr.append(c1,c2,c3,c4);tb.appendChild(tr)}};
 new MutationObserver(addRows).observe(tb,{childList:true});addRows();
+}
+
+{
+const L=[["🌐","Qubic.org","https://qubic.org/"],["🔐","Qubic HW","https://hw.qubic.org/"],["📈","Suomsiang Trads","https://sompongma67-spec.github.io/suomsiang-Qubic-trads/"],["🎯","Suomsiang Shooter","https://suomsiang-shooter.web.app/"]];
+const mk=(a,cls)=>{const e=document.createElement("a");e.href=a[2];e.target="_blank";e.rel="noopener noreferrer";e.className=cls||"";e.title=a[1];
+ const i=document.createElement("span"),t=document.createElement("span");i.className="ic";i.textContent=a[0];t.className="lb";t.textContent=a[1]+" ↗";e.append(i,t);return e};
+const fl=document.createElement("nav");fl.id="fl";fl.setAttribute("aria-label","ลิงก์ที่เกี่ยวข้อง");L.forEach(a=>fl.appendChild(mk(a)));document.body.appendChild(fl);
+const h=document.createElement("div");h.className="sbh";h.textContent="ลิงก์ที่เกี่ยวข้อง";x("sb").appendChild(h);
+L.forEach(a=>{const e=mk(a,"ex");x("sb").appendChild(e)});
 }
 })();
 /*! Bundled license information:
