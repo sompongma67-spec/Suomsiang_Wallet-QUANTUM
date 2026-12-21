@@ -215,6 +215,9 @@ html{-webkit-text-size-adjust:100%}body{overflow-x:hidden}#lock-screen>div{max-w
 #sv>div{width:100%;max-width:420px;max-height:92vh;overflow:auto;display:grid;gap:10px;padding:20px;border-radius:20px;background:var(--bg-modal);color:var(--text-primary);font-size:13px}
 #sv input,#bk-sel{width:100%;padding:10px;border-radius:10px;font-family:monospace;font-size:16px;text-align:center}#sv button{padding:10px;border-radius:12px;font-weight:700;cursor:pointer}
 #bk-row{display:flex;gap:6px}#bk-row>*{flex:1;min-width:0}#review-warn{font-size:12px;font-weight:700;padding:8px 10px;border-radius:10px}</style>
+<style>#toggle-table-view:checked+div>div{transform:translateX(1rem)}#toggle-table-view+div>div{transition:transform .2s}#toggle-table-view:focus-visible+div{outline:2px solid var(--accent);outline-offset:2px}
+#lookup-result{font-size:1rem}#lookup-result .big{font-size:clamp(1.4rem,5vw,2rem);font-weight:700;line-height:1.3;color:var(--accent)}
+#lookup-result .ast{display:grid;gap:4px;margin-top:8px;font-size:1.05rem}#lookup-result .ast div{display:flex;justify-content:space-between;gap:12px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.06)}#lookup-result .ast b{font-family:monospace}</style>
 </head>
 <body class="bg-cyber-grid antialiased">
 
@@ -11008,6 +11011,33 @@ const live=async()=>{if(document.hidden)return;try{const p=Number((await We(`${s
  last=b===last.time?{time:b,open:last.open,high:Math.max(last.high,p),low:Math.min(last.low,p),close:p}:{time:b,open:last.close,high:Math.max(last.close,p),low:Math.min(last.close,p),close:p};
  Qn.update(last)}catch{}};
 setInterval(live,2e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)live()});setTimeout(live,4e3);
+}
+
+{
+// เหรียญอื่นในกระเป๋า (Asset/โทเคน) จาก RPC /assets/{id}/owned
+const cache=new Map();
+const parse=j=>{const a=j.ownedAssets||j.possessedAssets||j.assets||[],m=new Map();
+ for(const o of Array.isArray(a)?a:[]){const d=o.data||o,ia=d.issuedAsset||d.ownedAsset?.issuedAsset||d.possessedAsset?.issuedAsset||{},n=String(ia.name||d.possessionInfo?.assetName||d.ownershipInfo?.assetName||d.name||"").slice(0,16);
+  if(!n)continue;let u;try{u=BigInt(String(d.numberOfUnits??d.units??"0"))}catch{continue}const k=n+"|"+(ia.issuerIdentity||"");const c=m.get(k)||{name:n,units:0n};c.units+=u;m.set(k,c)}
+ return[...m.values()].filter(c=>c.units>0n).sort((p,q)=>p.name<q.name?-1:1)};
+const getAssets=async id=>{const c=cache.get(id);if(c&&Date.now()-c.at<6e4)return c.v;let v;
+ try{v=parse(await We(`${Jn}/assets/${id}/owned`))}catch{v=parse(await We(`${Jn}/assets/${id}/possessed`))}
+ cache.set(id,{at:Date.now(),v});return v};
+const fmt=u=>u<=9007199254740991n?Number(u).toLocaleString("en-US"):u.toString();
+const fill=(box,list)=>{box.textContent="";if(!list.length){box.textContent="ไม่พบเหรียญอื่นในกระเป๋านี้ (มีแต่ QUBIC)";return}
+ for(const a of list){const r=document.createElement("div"),n=document.createElement("span"),b=document.createElement("b");n.textContent=a.name;b.textContent=fmt(a.units);r.append(n,b);box.appendChild(r)}};
+// 1) ช่องตรวจยอดจริง
+const res=x("lookup-result");
+new MutationObserver(async()=>{if(res.children.length)return;const t=res.textContent;if(!/ : .+ QUBIC$/.test(t))return;const id=x("public-id-input").value.trim().toUpperCase();if(!ie(id))return;
+ res.textContent="";const big=document.createElement("div");big.className="big";big.textContent=t;const box=document.createElement("div");box.className="ast";box.textContent="กำลังดึงเหรียญอื่น...";res.append(big,box);
+ try{const l=await getAssets(id);if(res.contains(box))fill(box,l)}catch{if(res.contains(box))box.textContent="ดึงรายการเหรียญอื่นไม่สำเร็จ ลองใหม่อีกครั้ง"}}).observe(res,{childList:true});
+// 2) แท็บ Assets ของบัญชีที่ใช้งานอยู่
+const tb=x("assets-tbody");let cur="";
+const addRows=async()=>{const id=Ue()?.publicId;if(!id||tb.querySelector("tr[data-extra]"))return;cur=id;let l;try{l=await getAssets(id)}catch{return}
+ if(cur!==id||tb.querySelector("tr[data-extra]"))return;
+ for(const a of l){const tr=document.createElement("tr");tr.dataset.extra="1";const c1=document.createElement("td"),c2=document.createElement("td"),c3=document.createElement("td"),c4=document.createElement("td");
+  c1.className="py-4 px-5 font-bold theme-text";c1.textContent=a.name;c2.className="py-4 px-5 text-xs theme-muted hidden sm:table-cell";c2.textContent="Asset / โทเคนบน Qubic";c3.className="py-4 px-5 text-right font-mono theme-text";c3.textContent=Et?"••••":fmt(a.units);c4.className="py-4 px-5";tr.append(c1,c2,c3,c4);tb.appendChild(tr)}};
+new MutationObserver(addRows).observe(tb,{childList:true});addRows();
 }
 })();
 /*! Bundled license information:
