@@ -233,6 +233,7 @@ html{-webkit-text-size-adjust:100%}body{overflow-x:hidden}#lock-screen>div{max-w
 #tot-box .ic2{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;border:1px solid var(--accent);font-weight:700;font-size:18px}
 #tot-box small{display:block;font-size:.7rem;opacity:.7}#tot-box b{display:block;font-size:1.15rem;font-family:monospace;line-height:1.2}#tot-box span{font-size:.8rem;opacity:.8;font-family:monospace}</style>
 <style>@media(max-width:1023px){#mc-box{text-align:left;width:100%}}</style>
+<style>.av{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid var(--accent);display:grid;place-items:center;font-size:18px;background:rgba(0,0,0,.35) center/cover no-repeat;cursor:pointer;box-shadow:0 0 8px rgba(var(--accent-rgb),.4)}.av:focus-visible{outline:2px solid #fff;outline-offset:2px}</style>
 </head>
 <body class="bg-cyber-grid antialiased">
 
@@ -10797,6 +10798,15 @@ const paint=(card,id)=>{const st=card.style;col[id]?st.setProperty("background-c
  if(img[id]){st.setProperty("background-image",`linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),url(${img[id]})`,"important");st.backgroundSize="cover";st.backgroundPosition="center"}else st.removeProperty("background-image");card.classList.toggle("hasimg",!!img[id])};
 const saveImg=()=>{try{localStorage.setItem("suomsiang_cardimg",JSON.stringify(img))}catch{$("พื้นที่เบราว์เซอร์ไม่พอ ใช้รูปที่เล็กลง","error")}};
 const pick=(card,id)=>{const f=document.createElement("input");f.type="file";f.accept="image/*";f.onchange=async()=>{try{const bm=await createImageBitmap(f.files[0]),k=Math.min(1,640/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=bm.width*k;c.height=bm.height*k;c.getContext("2d").drawImage(bm,0,0,c.width,c.height);img[id]=c.toDataURL("image/jpeg",.75);saveImg();paint(card,id)}catch{$("เปิดรูปนี้ไม่ได้","error")}};f.click()};
+let av={};try{av=JSON.parse(localStorage.getItem("suomsiang_avatar"))||{}}catch{}
+const avSave=()=>{try{localStorage.setItem("suomsiang_avatar",JSON.stringify(av))}catch{$("พื้นที่เบราว์เซอร์ไม่พอ ใช้รูปที่เล็กลง","error")}};
+const avatar=(card,id,row)=>{const hd=card.firstElementChild,nm=hd.firstElementChild,w=document.createElement("div");w.style.cssText="display:flex;align-items:center;gap:8px;min-width:0";hd.style.alignItems="center";hd.insertBefore(w,nm);w.appendChild(nm);
+ const a=document.createElement("div");a.className="av";a.tabIndex=0;a.setAttribute("role","button");a.setAttribute("aria-label","เปลี่ยนรูปโปรไฟล์ของบัญชีนี้");w.appendChild(a);
+ const rm=document.createElement("button");rm.type="button";rm.textContent="🗑 ลบรูปโปรไฟล์";row.appendChild(rm);
+ const sync=()=>{if(av[id]){a.style.backgroundImage=`url(${av[id]})`;a.textContent="";rm.style.display=""}else{a.style.backgroundImage="";a.textContent="👤";rm.style.display="none"}};sync();
+ const pick=()=>{const f=document.createElement("input");f.type="file";f.accept="image/*";f.onchange=async()=>{try{const bm=await createImageBitmap(f.files[0]),k=Math.min(bm.width,bm.height),c=document.createElement("canvas");c.width=c.height=160;c.getContext("2d").drawImage(bm,(bm.width-k)/2,(bm.height-k)/2,k,k,0,0,160,160);av[id]=c.toDataURL("image/jpeg",.8);avSave();sync()}catch{$("เปิดรูปนี้ไม่ได้","error")}};f.click()};
+ a.onclick=e=>{e.stopPropagation();pick()};a.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();pick()}};
+ rm.onclick=()=>{delete av[id];avSave();sync()}};
 const deco=()=>{for(const card of list.children){const id=(card.getAttribute("onclick")||"").match(/'([^']+)'/)?.[1];if(!id)continue;
  card.classList.toggle("rb",id===Q);paint(card,id);
  if(card.querySelector(".cc"))continue;
@@ -10807,7 +10817,7 @@ const deco=()=>{for(const card of list.children){const id=(card.getAttribute("on
  const save=()=>{localStorage.setItem(KEY,JSON.stringify(col));paint(card,id)};
  inp.oninput=()=>{col[id]=inp.value;save()};
  row.querySelector("button").onclick=()=>{delete col[id];delete img[id];saveImg();save()};const pb=document.createElement("button");pb.type="button";pb.textContent="🖼 รูปพื้นหลัง";pb.onclick=()=>pick(card,id);row.prepend(pb);
- card.appendChild(row)}};
+ card.appendChild(row);avatar(card,id,row)}};
 new MutationObserver(deco).observe(list,{childList:true});deco();
 
 const sm=document.createElement("div");sm.id="sm";
