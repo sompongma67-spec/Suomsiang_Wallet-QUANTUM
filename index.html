@@ -227,6 +227,12 @@ html{-webkit-text-size-adjust:100%}body{overflow-x:hidden}#lock-screen>div{max-w
 #sb a{display:flex;gap:12px;align-items:center;width:100%;padding:10px 12px;border-radius:12px;font-size:14px;color:var(--text-primary);text-decoration:none}#sb a:hover,#sb a:focus-visible{background:rgba(var(--accent-rgb),.18)}
 #sb .ic{width:28px;height:28px;font-size:16px;border-width:1px;box-shadow:none}#sb .sbh{margin:12px 12px 4px;font-size:11px;opacity:.6}
 @media(min-width:1000px){#fl{display:flex}body{padding-right:92px}#sb .sbh,#sb a.ex{display:none}}</style>
+<style>#xb{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}#xb svg{width:14px;height:14px;fill:currentColor}</style>
+<style>#mc-box{text-align:right;font-family:monospace;line-height:1.35}#mc-box b{display:block;font-size:.95rem}#mc-box span{display:block;font-size:.8rem}
+#tot-box{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 8px;border-radius:14px;border:1px solid rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.1)}
+#tot-box .ic2{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;border:1px solid var(--accent);font-weight:700;font-size:18px}
+#tot-box small{display:block;font-size:.7rem;opacity:.7}#tot-box b{display:block;font-size:1.15rem;font-family:monospace;line-height:1.2}#tot-box span{font-size:.8rem;opacity:.8;font-family:monospace}</style>
+<style>@media(max-width:1023px){#mc-box{text-align:left;width:100%}}</style>
 </head>
 <body class="bg-cyber-grid antialiased">
 
@@ -11059,6 +11065,33 @@ const mk=(a,cls)=>{const e=document.createElement("a");e.href=a[2];e.target="_bl
 const fl=document.createElement("nav");fl.id="fl";fl.setAttribute("aria-label","ลิงก์ที่เกี่ยวข้อง");L.forEach(a=>fl.appendChild(mk(a)));document.body.appendChild(fl);
 const h=document.createElement("div");h.className="sbh";h.textContent="ลิงก์ที่เกี่ยวข้อง";x("sb").appendChild(h);
 L.forEach(a=>{const e=mk(a,"ex");x("sb").appendChild(e)});
+}
+
+{
+const ctl=document.getElementById("qw").parentElement,a=document.createElement("a");
+a.id="xb";a.href="https://x.com/suomsiangcrypto";a.target="_blank";a.rel="noopener noreferrer";a.className="surface-input accent-text";a.title="X (Twitter) @suomsiangcrypto";a.setAttribute("aria-label","X (Twitter) suomsiangcrypto");
+a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>X</span>';
+ctl.appendChild(a);
+}
+
+{
+// มาร์เก็ตแคปเรียลไทม์ + ยอดรวมทุกบัญชี
+const st=x("ticker-high").parentElement.parentElement,mc=document.createElement("div");mc.id="mc-box";
+const l1=document.createElement("b"),l2=document.createElement("span");l2.className="theme-muted";mc.append(l1,l2);st.prepend(mc);
+let sup=0;
+const getSup=async()=>{try{const m=(await We(`${sh}/coins/markets?vs_currency=usd&ids=qubic-network`))[0];sup=Number(m.circulating_supply)||(Number(m.market_cap)/Number(m.current_price))||0}catch{}};
+getSup();setInterval(getSup,6e5);
+const row=x("toggle-all-seeds-label").closest("button").parentElement,tb=document.createElement("div");tb.id="tot-box";
+tb.innerHTML='<div class="ic2 accent-text">Σ</div><div><small>ยอดรวมทุกบัญชี</small><b></b><span></span></div>';row.appendChild(tb);
+const tq=tb.querySelector("b"),tu=tb.querySelector("span");
+const draw=()=>{const p=Number(De)||0;
+ l1.textContent=p>0?`$${(p*1e9).toLocaleString("en-US",{maximumFractionDigits:2})} / bQUBIC`:"— / bQUBIC";
+ l2.textContent=p>0&&sup>0?`~ $${Math.round(p*sup).toLocaleString("en-US")} MC`:"MC —";
+ let t=0n;for(const a of I){try{t+=BigInt(a.balance||0)}catch{}}
+ tb.querySelector("small").textContent=`ยอดรวมทุกบัญชี (${I.length})`;
+ tq.textContent=Et?"•••• QUBIC":(t<=9007199254740991n?Number(t).toLocaleString("en-US"):t.toString())+" QUBIC";
+ tu.textContent=Et?"/ $••••":"/ $"+(Number(t)*p).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})};
+draw();setInterval(draw,2e3);
 }
 })();
 /*! Bundled license information:
